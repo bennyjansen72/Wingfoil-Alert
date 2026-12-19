@@ -20,7 +20,7 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 
 ## Kleuren (wens gebruiker: duidelijk en fel)
 
-Top groen #22e07a, oké geel #ffd23f, pro's only paars #b44dff, no go/offshore rood #ff3b4e, te weinig wind zwart met witte tekst (keuze gebruiker). Windschaal lichtblauw (0) via groen (16) en geel naar oranje, rood en paars. Basiskleuren komen uit de achtergrondfoto (wens gebruiker): warm donker zand/water #12100b als achtergrond, glazen kaarten rgba(30,26,18,.66), tekst #fbf5ea, grijs #cdbfa6, accent turquoise #46d2cf (kleur van de wing). Koppen direct op de foto krijgen een text-shadow. Bij elk getal staat wat het is (uur, kn, stoten): de gebruiker vond dat eerst onduidelijk.
+Top groen #22e07a, oké geel #ffd23f, pro's only paars #b44dff, no go/offshore rood #ff3b4e, te weinig wind zwart met witte tekst (keuze gebruiker). Windschaal lichtblauw (0) via groen (16) en geel naar oranje, rood en paars. Thema "Texel" (19 dec, gebruiker gaf vrije hand: "meest kunstzinnige gevoel", rider moet goed zichtbaar zijn): licht en zilver. Achtergrond = zijn foto van een rider met gele wing boven glinsterende zee; `bg.jpg` is een smalle staande uitsnede (rider groot in beeld op de telefoon), `bg-wide.jpg` voor schermen vanaf 760px. Inkt navy #0f1b2d, grijs #47566b, glazen witte kaarten rgba(255,255,255,.62), accent geel #f5b400 (de wing), linkkleur #8a6200. Groot windgetal bovenin de lucht, stoten/richting/golven onderin, rider ertussen vrij. De windkaart blijft een donker venster (#0f1b2d). Statusbalk iOS "default" (donkere tekst). Vorig warm thema: zie git-geschiedenis. Bij elk getal staat wat het is (uur, kn, stoten): de gebruiker vond dat eerst onduidelijk.
 
 ## Bronnen
 
