@@ -1,0 +1,36 @@
+# Wingfoil Alert: projectnotities voor Claude
+
+Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf: Claude bouwt, legt uit in gewone taal.
+
+## Wat de app moet doen
+
+- Opent met de live wind van de pier van IJmuiden: gemiddelde wind, stoten en richting zijn het belangrijkst, heel duidelijk en gedetailleerd. Daarnaast golfboei Munitiestort 2 en het actuele weer (regen, zon, onweer).
+- Alerts (stap 4, nog te bouwen): de avond van tevoren op basis van de verwachting, en live als het gaande is. Waarschijnlijk via ntfy.sh, net als de Golfsup-app.
+- Voorbeeld voor stijl en opbouw: https://github.com/bennyjansen72/Golfsup-Zandvoort (modeltabel, windkaart, PWA, GitHub Actions, data-branch).
+
+## Alertregels (in `SPOTS` in index.html)
+
+- IJmuiden: top bij NW tot N/NO (315°–22,5°), 16 tot 28 kn; boven 28 kn pro's only.
+- Noordpier Wijk aan Zee: top bij Z tot W/ZW (180°–247,5°), 16 tot 28 kn; boven 28 kn pro's only.
+- Beide: W/ZW tot NW (247,5°–315°) is onshore: bij 16–18 kn "niet top", daarboven gewoon "oké".
+- Offshore (door Claude bepaald op verzoek van de gebruiker, uitleg staat in de app): 30° tot 165° = no go. Side-off 15°–30° en 165°–195°: waarschuwing. Kust loopt ongeveer NNO–ZZW.
+- Mooie Nel (Haarlem): 17 tot 30 kn gemiddeld; boven 30 pro's only. N tot ZW: opstappen bij Dynamique; N tot Z: bij de jachthaven.
+- Lagere spots (IJburg, Muiderzand, Almere Haven, Lelystad Rotonde-spot, Uitgeestermeer, Amstelmeer): standaard 16 tot 28 kn, richtingen uit de genoemde spotgidsen. Geen alerts.
+- Richtingen buiten de regels: "richting niet ideaal".
+
+## Kleuren (wens gebruiker: duidelijk en fel)
+
+Top groen #22e07a, oké geel #ffd23f, pro's only paars #b44dff, no go/offshore rood #ff3b4e, te weinig wind zwart met witte tekst (keuze gebruiker). Windschaal lichtblauw (0) via groen (16) en geel naar oranje, rood en paars. Basiskleuren komen uit de achtergrondfoto (wens gebruiker): warm donker zand/water #12100b als achtergrond, glazen kaarten rgba(30,26,18,.66), tekst #fbf5ea, grijs #cdbfa6, accent turquoise #46d2cf (kleur van de wing). Koppen direct op de foto krijgen een text-shadow. Bij elk getal staat wat het is (uur, kn, stoten): de gebruiker vond dat eerst onduidelijk.
+
+## Bronnen
+
+- Rijkswaterstaat DDL v2 (`ddapi20-waterwebservices.rijkswaterstaat.nl`, geen CORS, dus via GitHub Actions): pier `ijmuiden.havenhoofd.zuid` WINDSHD F018 (10-minutengemiddelde) en F137 (hoogste 3-secondenstoot), WINDRTG; golven `ijmuiden.munitiestort.2` Hm0 en Tm02, richting Th0 van `ijmuiden.munitiestort.1`.
+- Buienradar-feed (CORS toegestaan, rechtstreeks vanuit de app): KNMI-stations, wind in m/s, weer, temperatuur, regen. Bronvermelding met link verplicht.
+- Open-Meteo (rechtstreeks): zes modellen per spot, hoogstens elke 30 minuten opnieuw opgehaald. Windraster HARMONIE (`knmi_seamless`, 0,15°, 588 punten) via de GitHub-taak, elke 3 uur.
+- Mooie Nel: de gebruiker wilde snelheid en stoten van Windguru-station 1264 (Haarlemsche Jachtclub). Windguru weigert aanroepen vanaf andere sites ("Domain not authorized"), dus niet gebruikt. Nu KNMI Schiphol, met een link naar het Windguru-station. Toestemming vragen aan de club of Windguru is een optie.
+
+## Werkafspraken
+
+- Na elke wijziging het versienummer in `sw.js` ophogen.
+- Pas pushen naar GitHub als de gebruiker akkoord geeft: de site wordt dan meteen bijgewerkt.
+- Achtergrondfoto als jpg (`bg.jpg`), zon moet zichtbaar blijven (geen donkere waas bovenin).

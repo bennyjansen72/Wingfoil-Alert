@@ -1,0 +1,15 @@
+{
+  "name": "Wingfoil Alert",
+  "short_name": "Wingfoil",
+  "description": "Live wind aan de pier van IJmuiden, wingfoil-alerts per spot en zes weermodellen naast elkaar.",
+  "lang": "nl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12100b",
+  "theme_color": "#12100b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

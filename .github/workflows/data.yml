@@ -1,0 +1,46 @@
+name: Metingen en windkaart
+
+# Haalt elk kwartier de metingen van Rijkswaterstaat op (pier IJmuiden, golfboeien) en
+# hoogstens elke 3 uur het windraster voor de kaart. Alles komt op de aparte branch "data",
+# die altijd maar één commit heeft, zodat main schoon blijft.
+# De app leest raw.githubusercontent.com/<eigenaar>/<repo>/data/live.json en map.json.
+
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"   # elk kwartier; GitHub slaat geplande runs soms over
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vorige bestanden ophalen
+        run: |
+          mkdir -p /tmp/out
+          if git fetch --depth=1 origin data 2>/dev/null; then
+            for f in live.json map.json; do git show FETCH_HEAD:$f > /tmp/out/$f 2>/dev/null || rm -f /tmp/out/$f; done
+          fi
+      - name: Metingen en kaart ophalen
+        run: python3 fetch_data.py /tmp/out
+      - name: Opslaan op de branch data
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd /tmp/out
+          [ -s live.json ] || { echo "Geen metingen"; exit 0; }
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live.json
+          [ -f map.json ] && git add map.json || true
+          git commit -q -m "Metingen en windkaart"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
