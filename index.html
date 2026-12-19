@@ -150,7 +150,7 @@ nav.tabs svg{width:24px;height:24px}
     <div class="wrap">
       <div class="top"><div class="brand">Wing<span>foil</span> Alert</div><div class="upd" id="upd">Laden…</div></div>
       <div class="hdata">
-        <div class="place">Pier IJmuiden · havenhoofd zuid</div>
+        <div class="place">IJmuiden Havenhoofd Zuid</div>
         <div class="big" id="kn">–<small>kn</small></div>
         <div class="facts">
           <div class="fact"><span>Stoten</span><b id="gu">–</b></div>
@@ -166,12 +166,12 @@ nav.tabs svg{width:24px;height:24px}
     <div class="card" style="margin-top:4px">
       <div class="between"><h3>Pier vandaag</h3><span class="mute tiny">wind en stoten in knopen, laatste 6 uur</span></div>
       <div class="pgrid" style="margin-top:8px">
-        <svg class="dial" id="dial" viewBox="-170 -170 340 340" role="img" aria-label="Windroos pier IJmuiden met de goede richtingen"></svg>
+        <svg class="dial" id="dial" viewBox="-170 -170 340 340" role="img" aria-label="Windroos IJmuiden Havenhoofd Zuid met de goede richtingen"></svg>
         <svg class="chart" id="pchart" height="200"></svg>
       </div>
     </div>
     <div class="tiles">
-      <div class="card"><div class="mute small">Golfboei Munitiestort 2</div><div class="row" style="gap:18px;margin-top:8px" id="wbox"></div></div>
+      <div class="card"><div class="mute small">Golfboei IJmuiden Munitiestort 2</div><div class="row" style="gap:18px;margin-top:8px" id="wbox"></div></div>
       <div class="card"><div class="mute small">Weer aan de kust</div><div id="wxbox" style="margin-top:8px"></div></div>
     </div>
 
@@ -183,7 +183,7 @@ nav.tabs svg{width:24px;height:24px}
 
 <!-- SPOTS -->
 <section class="view" id="v-spots">
-  <div class="dhead"><div class="wrap"><div class="brand" style="margin-bottom:14px">Wing<span>foil</span> Alert</div><h2>Spots</h2><p class="mute" style="margin:6px 0 0">Jouw drie spots met alerts, daaronder meer plekken rond Amsterdam, Almere en Lelystad.</p></div></div>
+  <div class="dhead"><div class="wrap"><div class="brand" style="margin-bottom:14px">Wing<span>foil</span> Alert</div><h2>Spots</h2><p class="mute" style="margin:6px 0 0">Jouw spots met alerts, daaronder meer plekken rond Amsterdam, Almere en Lelystad.</p></div></div>
   <div class="wrap">
     <h3 class="sec" style="margin-top:6px">Mijn spots</h3>
     <div class="spots" id="myspots2" style="margin-top:10px"></div>
@@ -306,10 +306,9 @@ const MK=OMM;
 
 // ---- spots ----
 const SPOTS=[
- {id:'ijmuiden',name:'IJmuiden',area:'Noordzee · Noord-Holland',own:1,min:16,max:28,top:[[315,22.5]],ok:[[247.5,315]],off:[[30,165]],side:1,live:'pier',
-  info:[['Jouw alert','NW tot N/NO, 16 tot 28 kn. Boven 28 kn pro\'s only.'],['Onshore','W/ZW tot NW: oké, bij 16 tot 18 kn niet top.'],['Offshore','30° tot 165° (NO tot ZZO): no go. Side-off rond NNO en Z: blijf dicht bij de kust.'],['Meting','Rijkswaterstaat, havenhoofd zuid, elke 10 minuten.'],['Golven','Golfboei Munitiestort 2.']]},
- {id:'wijkaanzee',name:'Noordpier Wijk aan Zee',area:'Noordzee · Noord-Holland',own:1,min:16,max:28,top:[[180,247.5]],ok:[[247.5,315]],off:[[30,165]],side:1,live:'pier',
-  info:[['Jouw alert','Z tot W/ZW, 16 tot 28 kn. Boven 28 kn pro\'s only.'],['Onshore','W/ZW tot NW: oké, bij 16 tot 18 kn niet top.'],['Offshore','30° tot 165° (NO tot ZZO): no go. Side-off rond Z: blijf dicht bij de kust.'],['Meting','Pier IJmuiden, de dichtstbijzijnde betrouwbare windmeter.']]},
+ {id:'ijmuiden',name:'IJmuiden Havenhoofd Zuid',area:'Noordzee · IJmuiden en Wijk aan Zee',own:1,min:16,max:28,top:[[315,22.5],[180,247.5]],ok:[[247.5,315]],off:[[30,165]],side:1,live:'pier',
+  launch:d=>inArc(d,315,22.5)?'Opstappen in IJmuiden':inArc(d,180,247.5)?'Opstappen bij de Noordpier Wijk aan Zee':inArc(d,247.5,315)?'Onshore: IJmuiden of Wijk aan Zee, allebei niet ideaal':'Geen goede opstapplek bij deze richting',
+  info:[['Meetpunt','Rijkswaterstaat, IJmuiden havenhoofd zuid. Elke 10 minuten gemiddelde wind, stoten en richting.'],['Jouw alert','16 tot 28 kn. Boven 28 kn pro\'s only.'],['Opstappen','NW tot N/NO: IJmuiden. Z tot W/ZW: Noordpier Wijk aan Zee.'],['Onshore','W/ZW tot NW: oké, bij 16 tot 18 kn niet top.'],['Offshore','30° tot 165° (NO tot ZZO): no go. Side-off rond NNO en Z: blijf dicht bij de kust.'],['Golven','Golfboei IJmuiden Munitiestort 2.']]},
  {id:'mooienel',name:'Mooie Nel',area:'Haarlem · Spaarne',own:1,min:17,max:30,top:[[0,225]],ok:[],off:[],live:'mn',
   launch:d=>inArc(d,0,180)?'Opstappen bij Dynamique of de jachthaven':inArc(d,180,225)?'Opstappen bij Dynamique':'Geen vaste opstapplek bij deze richting',
   info:[['Jouw alert','17 tot 30 kn gemiddeld. Boven 30 kn pro\'s only.'],['Opstappen','N tot ZW bij Dynamique, N tot Z bij de jachthaven.'],['Meting','KNMI Schiphol (wind, stoten en richting). Het Windguru-station van de Haarlemsche Jachtclub staat koppelen aan andere apps niet toe: <a href="https://www.windguru.cz/station/1264">bekijk het op Windguru</a>.']]},
@@ -321,13 +320,15 @@ const SPOTS=[
   info:[['Beste wind','Oost tot west, via zuid. Noord is aflandig (de kust ligt op het zuiden).'],['Water','Beschut randmeer, relatief vlak. Beginners en gevorderden.'],['Instap','Zandstrand bij het surfstrand.'],['Faciliteiten','Gratis parkeren, toilet bij de windsurfclub, horeca en wingfoilschool.']],src:['wingfoiltips.com','https://wingfoiltips.com/nl/spots/netherlands/flevoland/almere-haven-gooimeer/']},
  {id:'lelystad',name:'Lelystad, Rotonde-spot',area:'Lelystad · Markermeer',min:16,max:28,top:[[202.5,22.5]],ok:[],off:[[45,180]],
   info:[['Locatie','Bij de eerste rotonde van Lelystad als je vanaf de zuidelijke dijk komt.'],['Beste wind','ZW, W, NW en N. NO tot Z is offshore.'],['Instap','Over betonblokken: glad en scherp, waterschoenen aanraden.'],['Water','Vlak in het havenbekken, golven bij de havenmond. Blijf uit de vaargeul.'],['Parkeren','Gratis, op het gras achter de dijk.']],src:['wake-style.com','https://www.wake-style.com/pages/rotonde-spot-wingfoil-parawing-and-downwind-foiling-in-lelystad']},
- {id:'uitgeestermeer',name:'Uitgeestermeer',area:'Uitgeest · Noord-Holland',min:16,max:28,top:[[247.5,112.5]],ok:[],off:[],
-  info:[['Beste wind','W, NW, N, NO en O.'],['Let op','Bij zuidenwind onrustig en vlagerig.'],['Faciliteiten','Parkeren, toilet, horeca, wingfoilschool en grasveld.']],src:['wingfoiltips.com','https://wingfoiltips.com/nl/spots/netherlands/north-holland/uitgeesteermeer/']},
+ {id:'uitgeestermeer',name:'Uitgeestermeer',area:'Uitgeest · Noord-Holland',own:1,min:16,max:28,top:[[247.5,112.5]],ok:[],off:[],
+  info:[['Jouw alert','16 tot 28 kn (standaard, kan je laten aanpassen).'],['Beste wind','W, NW, N, NO en O.'],['Let op','Bij zuidenwind onrustig en vlagerig.'],['Faciliteiten','Parkeren, toilet, horeca, wingfoilschool en grasveld.']],src:['wingfoiltips.com','https://wingfoiltips.com/nl/spots/netherlands/north-holland/uitgeesteermeer/']},
+ {id:'westeinderplassen',name:'Westeinderplassen',area:'Aalsmeer · Grote Poel',own:1,min:16,max:28,top:[[202.5,337.5]],ok:[[157.5,202.5],[337.5,45]],off:[[45,135]],
+  info:[['Jouw alert','16 tot 28 kn (standaard, kan je laten aanpassen).'],['Opstappen','Surfeiland bij de Watertoren, tussen Aalsmeer en Kudelstaart (oostkant van de Grote Poel). Gratis parkeren.'],['Beste wind','ZW tot NW: over het hele meer, aan- of zijaanlandig. N en Z: langs de kant, oké.'],['Let op','Oostenwind komt over het dorp: aflandig en vlagerig, no go. Richtingen zijn afgeleid uit de ligging van de opstapplek, niet uit een spotgids.'],['Water','Open meer van ongeveer 10 km², vlak water. Pleziervaart in de zomer.'],['Meting','Dichtstbijzijnde KNMI-station (Schiphol).']],src:['visitaalsmeer.nl','https://www.visitaalsmeer.nl/en/location/surf-island-aalsmeer/']},
  {id:'amstelmeer',name:'Amstelmeer, Lutjestrand',area:'Kop van Noord-Holland',min:16,max:28,top:[[236,326]],ok:[],off:[],
   info:[['Beste wind','WZW en NW. Zuid tot zuidoost is geen goede spot. Bij oostenwind start aan de Lotweg (westkant).'],['Water','Zoet meer van ongeveer 2 bij 4 km. Beginners en gevorderden.'],['Regels','Blijf buiten de rode boeien. Veel windsurfers.'],['Faciliteiten','Parkeren naast het water met laadpaal, douche, horeca, verhuur, zandstrand.']],src:['wingfoiltips.com','https://wingfoiltips.com/nl/spots/netherlands/north-holland/amstelmeer-lutjestrand/']}
 ];
 const SP=Object.fromEntries(SPOTS.map(s=>[s.id,s]));
-const LL={ijmuiden:[52.468,4.545],wijkaanzee:[52.478,4.565],mooienel:[52.395,4.665],amstelmeer:[52.885,4.915],uitgeestermeer:[52.52,4.715],ijburg:[52.355,5.005],muiderzand:[52.343,5.125],almerehaven:[52.333,5.222],lelystad:[52.505,5.43]};
+const LL={ijmuiden:[52.468,4.545],mooienel:[52.395,4.665],westeinderplassen:[52.252,4.745],amstelmeer:[52.885,4.915],uitgeestermeer:[52.52,4.715],ijburg:[52.355,5.005],muiderzand:[52.343,5.125],almerehaven:[52.333,5.222],lelystad:[52.505,5.43]};
 
 function status(sp,kn,d){
   if(kn==null)return'low';
@@ -350,7 +351,7 @@ let P,PL,W,ST,schiphol;
 function derive(){P=D.pier;PL=P[P.length-1];W=D.waves.length?D.waves[D.waves.length-1]:null;ST=D.st.filter(s=>s[3]!=null);schiphol=ST.find(s=>s[0]==='Schiphol');deriveMap()}
 const near=(la,lo)=>ST.length?ST.map(s=>[s,Math.hypot(s[1]-la,(s[2]-lo)*0.61)]).sort((a,b)=>a[1]-b[1])[0][0]:['–',0,0,null,null,null];
 function live(sp){
-  if(sp.live==='pier')return{kn:PL[1],gu:PL[2],d:PL[3],src:(D.pierFallback?'KNMI IJmuiden · ':'Pier IJmuiden · ')+PL[0]};
+  if(sp.live==='pier')return{kn:PL[1],gu:PL[2],d:PL[3],src:(D.pierFallback?'KNMI IJmuiden · ':'IJmuiden Havenhoofd Zuid · ')+PL[0]};
   if(sp.live==='mn'){const s=schiphol||near(...LL.mooienel);return{kn:s[3],gu:s[4],d:s[5],src:'KNMI '+s[0]+(s[9]?' · '+hm(s[9]):'')}}
   const s=near(...LL[sp.id]);return{kn:s[3],gu:s[4],d:s[5],src:'KNMI '+s[0]+(s[9]?' · '+hm(s[9]):'')};
 }
@@ -397,7 +398,7 @@ function renderNu(){
   $('gu').textContent=PL[2]==null?'–':Math.round(PL[2])+' kn';
   $('dr').innerHTML=PL[3]==null?'–':dname(PL[3])+'<small>'+PL[3]+'°</small>';
   $('wv').textContent=W?(W[1]/100).toFixed(1)+' m':'–';
-  $('pchips').innerHTML=['ijmuiden','wijkaanzee'].map(id=>{const sp=SP[id],s=status(sp,PL[1],PL[3]);return`<span class="chip c-${s}">${sp.name.replace('Noordpier ','')}: ${stext(sp,s,PL[1],PL[3])}</span>`}).join('');
+  {const sp=SP.ijmuiden,s=status(sp,PL[1],PL[3]);$('pchips').innerHTML=`<span class="chip c-${s}">${stext(sp,s,PL[1],PL[3])}</span>`+(PL[3]!=null&&s!=='no'&&s!=='low'?`<span class="small" style="color:#e2ecf8">${sp.launch(PL[3])}</span>`:'')}
   // windroos
   const sp=SP.ijmuiden,r=135,pt=(a,rr)=>[Math.sin(a*Math.PI/180)*rr,-Math.cos(a*Math.PI/180)*rr];
   const seg=(a,b,c,o)=>{if(b<=a)b+=360;const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r),[x3,y3]=pt(b,r-26),[x4,y4]=pt(a,r-26);return`<path d="M${x1} ${y1}A${r} ${r} 0 ${b-a>180?1:0} 1 ${x2} ${y2}L${x3} ${y3}A${r-26} ${r-26} 0 ${b-a>180?1:0} 0 ${x4} ${y4}Z" fill="${c}" opacity="${o}"/>`};
