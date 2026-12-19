@@ -13,6 +13,7 @@ Web-app voor wingfoilen in Noord-Holland en rond het IJmeer: https://bennyjansen
 - `index.html`: de hele app (opmaak, regels en weergave in één bestand)
 - `manifest.webmanifest`, `sw.js`, iconen: maken er een installeerbare app van
 - `bg.jpg`: achtergrondfoto
+- `spots/`: luchtfoto's voor de spotkaartjes (PDOK, Beeldmateriaal Nederland, CC BY 4.0)
 - `geo.json`: kustlijn en IJsselmeer voor de kaart (Natural Earth, publiek domein)
 - `fetch_data.py` + `.github/workflows/data.yml`: haalt elk kwartier de metingen van Rijkswaterstaat op en elke 3 uur het windraster, en zet `live.json` en `map.json` op de branch `data`
 - `alerts.py` + `melding.json`: pushmeldingen via ntfy.sh (draait in dezelfde taak), `alerts.json` op de branch `data` onthoudt wat verstuurd is

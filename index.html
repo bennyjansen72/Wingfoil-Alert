@@ -64,7 +64,15 @@ button{font:inherit;color:inherit}
 .fact b{display:block;font-size:24px;font-weight:700;line-height:1.15;white-space:nowrap}
 .fact b small{font-size:14px;font-weight:600;color:var(--mute);margin-left:5px}
 .fact span{font-size:13px;color:var(--mute)}
-.pgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:center}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.smap{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#0b2036;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.smap img,.smap svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.smap img{object-fit:cover}
+.smap text{font-family:inherit}
+.smap .fl{animation:smflow linear infinite;opacity:0}
+@keyframes smflow{0%{transform:translateY(-480px);opacity:0}12%{opacity:.6}88%{opacity:.6}100%{transform:translateY(480px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.smap .fl{animation:none;opacity:.4}}
+.smleg{margin-top:10px}
 @media(max-width:700px){.pgrid{grid-template-columns:minmax(0,1fr)}}
 .dial{width:100%;max-width:300px;display:block;margin:0 auto}
 /* charts */
@@ -170,7 +178,7 @@ nav.tabs svg{width:24px;height:24px}
     <div class="card" style="margin-top:4px">
       <div class="between"><h3>Pier vandaag</h3><span class="mute tiny">wind en stoten in knopen, laatste 6 uur</span></div>
       <div class="pgrid" style="margin-top:8px">
-        <svg class="dial" id="dial" viewBox="-170 -170 340 340" role="img" aria-label="Windroos IJmuiden Havenhoofd Zuid met de goede richtingen"></svg>
+        <div><div id="pmap"></div><div class="legend smleg"><span><i style="background:var(--top)"></i>top</span><span><i style="background:var(--ok)"></i>oké</span><span><i style="background:var(--no)"></i>offshore, no go</span><span><i style="background:var(--acc)"></i>opstapplek (groen: nu goed)</span><span>pijl: wind nu</span></div></div>
         <svg class="chart" id="pchart" height="200"></svg>
       </div>
     </div>
@@ -227,7 +235,7 @@ nav.tabs svg{width:24px;height:24px}
       <div class="mt"><table class="m" id="mtable"></table></div>
     </div>
     <div class="tiles sec">
-      <div class="card"><h3 style="margin-bottom:10px">Goede windrichtingen</h3><svg id="srose" viewBox="-130 -130 260 260" style="width:100%;max-width:240px;display:block;margin:0 auto"></svg><div class="legend" style="justify-content:center"><span><i style="background:var(--top)"></i>top</span><span><i style="background:var(--ok)"></i>oké</span><span><i style="background:var(--no)"></i>offshore, no go</span></div></div>
+      <div class="card"><h3 style="margin-bottom:10px">Spotkaart</h3><div id="smap"></div><div class="legend smleg"><span><i style="background:var(--top)"></i>top</span><span><i style="background:var(--ok)"></i>oké</span><span><i style="background:var(--no)"></i>offshore, no go</span><span><i style="background:var(--acc)"></i>opstapplek (groen: nu goed)</span><span>pijl: wind nu</span></div></div>
       <div class="card"><h3 style="margin-bottom:10px">Spotinfo</h3><dl class="kv" id="sinfo"></dl></div>
     </div>
   </div>
@@ -340,7 +348,7 @@ const SPOTS=[
   info:[['Jouw alert','16 tot 28 kn (standaard, kan je laten aanpassen).'],['Beste wind','WZW en NW. Zuid tot zuidoost is geen goede spot. Bij oostenwind start aan de Lotweg (westkant).'],['Water','Zoet meer van ongeveer 2 bij 4 km. Beginners en gevorderden.'],['Regels','Blijf buiten de rode boeien. Veel windsurfers.'],['Faciliteiten','Parkeren naast het water met laadpaal, douche, horeca, verhuur, zandstrand.']],src:['wingfoiltips.com','https://wingfoiltips.com/nl/spots/netherlands/north-holland/amstelmeer-lutjestrand/']}
 ];
 const SP=Object.fromEntries(SPOTS.map(s=>[s.id,s]));
-const LL={ijmuiden:[52.468,4.545],mooienel:[52.395,4.665],amstelmeer:[52.885,4.915],uitgeestermeer:[52.52,4.715],ijburg:[52.355,5.005],muiderzand:[52.343,5.125],almerehaven:[52.333,5.222],lelystad:[52.505,5.43]};
+const LL={ijmuiden:[52.468,4.545],mooienel:[52.4045,4.674],amstelmeer:[52.885,4.915],uitgeestermeer:[52.52,4.715],ijburg:[52.355,5.005],muiderzand:[52.343,5.125],almerehaven:[52.333,5.222],lelystad:[52.5025,5.416]};
 
 function status(sp,kn,d){
   if(kn==null)return'low';
@@ -400,6 +408,47 @@ function strip(sp,hrs){
   const days={};hrs.filter(h=>h.light).forEach(h=>{(days[h.t.toDateString()]??=[]).push(h)});
   return'<div class="cap">Verwachte wind per uur in knopen, kleur volgens jouw alert</div><div class="strip"><div class="d lab"><div class="dl"></div><div class="hl"><span>uur</span></div><div class="hs"><div class="h lab">kn</div></div></div>'+Object.values(days).slice(0,2).map(a=>`<div class="d"><div class="dl">${dayLbl(a[0].t)}</div><div class="hl">${a.map(h=>`<span>${hh(h.t)}</span>`).join('')}</div><div class="hs">${a.map(h=>{const s=status(sp,h.k,h.d);return`<div class="h c-${s}" title="${hh(h.t)}:00, ${Math.round(h.k)} kn, ${LBL[s]}"><b>${Math.round(h.k)}</b></div>`}).join('')}</div></div>`).join('')+'</div>';
 }
+// ---- spotkaart: luchtfoto (PDOK, Beeldmateriaal Nederland) met windrichting, goede richtingen en opstapplekken ----
+const SMAP={"ijmuiden":{"c":[52.4641,4.5493],"z":14.36,"w":720,"h":540,"pins":[[52.463693,4.532283,"meet"],[52.4599,4.5527,"ijm"],[52.4698,4.566,"waz"]]},"mooienel":{"c":[52.403,4.675],"z":14.11,"w":720,"h":540,"pins":[[52.40394,4.67992,"dyn"],[52.40611,4.66861,"hjc"]]},"uitgeestermeer":{"c":[52.5338,4.736],"z":14.68,"w":720,"h":540,"pins":[[52.52983,4.73216,"zwaan"]]},"amstelmeer":{"c":[52.8819,4.9133],"z":14.0,"w":720,"h":540,"pins":[[52.8847,4.9163,"lutje"]]},"ijburg":{"c":[52.3655,5.0],"z":14.0,"w":720,"h":540,"pins":[]},"muiderzand":{"c":[52.344,5.125],"z":14.0,"w":720,"h":540,"pins":[]},"almerehaven":{"c":[52.329,5.213],"z":14.0,"w":720,"h":540,"pins":[]},"lelystad":{"c":[52.503,5.417],"z":14.0,"w":720,"h":540,"pins":[]}};
+const PINS={meet:['Meetpunt pier',null],ijm:['IJmuiden',[[315,22.5]],'r'],waz:['Wijk aan Zee',[[180,247.5]],'l'],dyn:['Dynamique',[[0,225]],'r'],hjc:['Jachthaven',[[0,180]],'l'],zwaan:['Zwaansmeer',null,'l'],lutje:['Lutjestrand',null,'r']};
+const mrx=(lo,z)=>(lo+180)/360*256*2**z,mry=(la,z)=>{const s=Math.sin(la*Math.PI/180);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**z};
+let smN=0;
+function spotMap(sp,L){
+  const M=SMAP[sp.id];if(!M)return'';
+  const W=M.w,H=M.h,cx=W/2,cy=H/2,R=Math.round(H*.36),z=M.z,u='sm'+(++smN),d=L.d,kn=L.kn;
+  const P=(la,lo)=>[cx+mrx(lo,z)-mrx(M.c[1],z),cy+mry(la,z)-mry(M.c[0],z)];
+  const pt=(a,r)=>[cx+Math.sin(a*Math.PI/180)*r,cy-Math.cos(a*Math.PI/180)*r];
+  const arc=(a,b,r)=>{if(b<=a)b+=360;const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return`M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 ${b-a>180?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`};
+  const halo='paint-order:stroke;stroke:#07142a;stroke-width:7px;stroke-linejoin:round';
+  let s=`<defs><clipPath id="${u}c"><rect width="${W}" height="${H}"/></clipPath><filter id="${u}s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".6"/></filter></defs>`;
+  // windstrepen die met de wind mee over de kaart trekken
+  if(d!=null&&kn!=null){const dur=Math.max(2.4,Math.min(14,960/Math.max(kn*10,1)));let r=7,g='';const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+    for(let i=0;i<46;i++){const x=cx-470+rnd()*940,y=cy-470+rnd()*940,l=46+rnd()*70;g+=`<line class="fl" x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${x.toFixed(0)}" y2="${(y+l).toFixed(0)}" style="animation-duration:${dur.toFixed(1)}s;animation-delay:-${(rnd()*dur).toFixed(2)}s"/>`}
+    s+=`<g clip-path="url(#${u}c)"><g transform="rotate(${d} ${cx} ${cy})" stroke="#fff" stroke-width="2.6" stroke-linecap="round">${g}</g></g>`}
+  // kompasring met de goede richtingen
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(7,20,37,.5)" stroke-width="30"/>`;
+  [['off','#ff3b4e'],['ok','#ffd23f'],['top','#22e07a']].forEach(([k,c])=>(sp[k]||[]).forEach(([a,b])=>s+=`<path d="${arc(a,b,R)}" fill="none" stroke="${c}" stroke-width="14" opacity=".95"/>`));
+  for(let a=0;a<360;a+=22.5){const[x1,y1]=pt(a,R+15),[x2,y2]=pt(a,R+(a%90?23:30));s+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#fff" stroke-opacity=".85" stroke-width="${a%90?2:3.5}"/>`}
+  [['N',0],['O',90],['Z',180],['W',270]].forEach(([l,a])=>{const[x,y]=pt(a,R-40);s+=`<text x="${x.toFixed(1)}" y="${(y+10).toFixed(1)}" text-anchor="middle" style="font-size:28px;font-weight:800;fill:#f3f7fc;${halo}">${l}</text>`});
+  // pijl: van waar de wind vandaan komt, naar waar hij heen waait
+  if(d!=null){const c=wc(kn),t0=cy-R-34,t1=cy-R+74;s+=`<g transform="rotate(${d} ${cx} ${cy})" filter="url(#${u}s)"><path d="M${cx} ${t1}L${cx+30} ${t1-44}L${cx+10} ${t1-36}L${cx+10} ${t0}L${cx-10} ${t0}L${cx-10} ${t1-36}L${cx-30} ${t1-44}Z" fill="${c}" stroke="#07142a" stroke-width="3.5" stroke-linejoin="round"/></g>`;
+    const lab=`Nu ${dname(d)}${kn==null?'':' '+Math.round(kn)+' kn'}`,bw=lab.length*13.4+70;
+    s+=`<g transform="translate(16 16)" filter="url(#${u}s)"><rect width="${bw}" height="50" rx="25" fill="rgba(7,20,37,.88)"/><g transform="translate(27 25) rotate(${d})"><path d="M0 15L10 -11L0 -5L-10 -11Z" fill="${c}" stroke="#07142a" stroke-width="2"/></g><text x="50" y="33" style="font-size:25px;font-weight:800;fill:#f3f7fc">${lab}</text></g>`}
+  // opstapplekken en meetpunt
+  M.pins.forEach(([la,lo,k])=>{const[x,y]=P(la,lo),[lab,arcs,side]=PINS[k],act=d!=null&&(!arcs||any(arcs,d))&&['top','ok'].includes(status(sp,kn,d));
+    if(k==='meet'){s+=`<g filter="url(#${u}s)"><rect x="${x-9}" y="${y-9}" width="18" height="18" rx="3" transform="rotate(45 ${x} ${y})" fill="#f3f7fc" stroke="#07142a" stroke-width="3"/></g>`;
+      const tx=x+18;s+=`<text x="${tx}" y="${y+40}" style="font-size:23px;font-weight:700;fill:#f3f7fc;${halo}">${lab}</text>`;return}
+    const txt=lab,tw=txt.length*12.6+30,left=side==='l'?x-22-tw>8:x+22+tw>W-8,rx=left?x-22-tw:x+22;
+    s+=`<g filter="url(#${u}s)"><circle cx="${x}" cy="${y}" r="13" fill="${act?'#22e07a':'#6cc5ff'}" stroke="#07142a" stroke-width="3.5"/>
+      <rect x="${rx}" y="${y-19}" width="${tw}" height="38" rx="19" fill="${act?'#22e07a':'rgba(7,20,37,.84)'}"/>
+      <text x="${rx+15}" y="${y+8}" style="font-size:23px;font-weight:700;fill:${act?'#03281a':'#f3f7fc'}">${esc(txt)}</text></g>`});
+  // noordpijl, schaal en bron
+  s+=`<g transform="translate(${W-40} 44)"><circle r="24" fill="rgba(7,20,37,.75)"/><path d="M0 -15L8 6L0 2L-8 6Z" fill="#f3f7fc"/><text y="19" text-anchor="middle" style="font-size:13px;font-weight:800;fill:#f3f7fc">N</text></g>`;
+  const mpp=156543.03*Math.cos(M.c[0]*Math.PI/180)/2**z,km=1000/mpp>W*.38?500:1000,bl=km/mpp;
+  s+=`<g transform="translate(22 ${H-26})" style="${halo}"><path d="M0 -8V0H${bl.toFixed(0)}V-8" fill="none" stroke="#f3f7fc" stroke-width="3"/><text x="${(bl/2).toFixed(0)}" y="-14" text-anchor="middle" style="font-size:19px;font-weight:700;fill:#f3f7fc;${halo}">${km===1000?'1 km':'500 m'}</text></g>`;
+  s+=`<text x="${W-12}" y="${H-12}" text-anchor="end" style="font-size:14px;fill:rgba(243,247,252,.78);${halo};stroke-width:4px">Luchtfoto: Beeldmateriaal Nederland, PDOK</text>`;
+  return`<div class="smap"><img src="spots/${sp.id}.jpg" alt="" decoding="async"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Luchtfoto van ${esc(sp.name)} met de wind nu${d!=null?' uit '+dname(d):''}, de goede richtingen en de opstapplekken">${s}</svg></div>`;
+}
 const arrowSvg=(d,sz,col)=>`<svg width="${sz}" height="${sz}" viewBox="-10 -10 20 20" aria-hidden="true" style="display:block;margin:auto"><path d="M0 8L5 -6L0 -3L-5 -6Z" fill="${col}" transform="rotate(${Math.round(d??0)})"/></svg>`;
 
 // ---- NU ----
@@ -411,16 +460,8 @@ function renderNu(){
   $('dr').innerHTML=PL[3]==null?'–':dname(PL[3])+'<small>'+PL[3]+'°</small>';
   $('wv').textContent=W?(W[1]/100).toFixed(1)+' m':'–';
   {const sp=SP.ijmuiden,s=status(sp,PL[1],PL[3]);$('pchips').innerHTML=`<span class="chip c-${s}">${stext(sp,s,PL[1],PL[3])}</span>`+(PL[3]!=null&&s!=='no'&&s!=='low'?`<span class="small" style="color:#e2ecf8">${sp.launch(PL[3])}</span>`:'')}
-  // windroos
-  const sp=SP.ijmuiden,r=135,pt=(a,rr)=>[Math.sin(a*Math.PI/180)*rr,-Math.cos(a*Math.PI/180)*rr];
-  const seg=(a,b,c,o)=>{if(b<=a)b+=360;const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r),[x3,y3]=pt(b,r-26),[x4,y4]=pt(a,r-26);return`<path d="M${x1} ${y1}A${r} ${r} 0 ${b-a>180?1:0} 1 ${x2} ${y2}L${x3} ${y3}A${r-26} ${r-26} 0 ${b-a>180?1:0} 0 ${x4} ${y4}Z" fill="${c}" opacity="${o}"/>`};
-  let s=`<circle r="${r+14}" fill="rgba(7,20,37,.55)"/><circle r="${r-13}" fill="none" stroke="#2c4a70" stroke-width="26" opacity=".6"/>`;
-  sp.off.forEach(([a,b])=>s+=seg(a,b,'#ff3b4e',.55));sp.ok.forEach(([a,b])=>s+=seg(a,b,'#ffd23f',.9));sp.top.forEach(([a,b])=>s+=seg(a,b,'#22e07a',.95));
-  for(let a=0;a<360;a+=22.5){const[x1,y1]=pt(a,r+4),[x2,y2]=pt(a,r+(a%90?8:12));s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#b4c4d8" stroke-width="${a%90?1:2}"/>`}
-  [['N',0],['O',90],['Z',180],['W',270]].forEach(([l,a])=>{const[x,y]=pt(a,r-60);s+=`<text x="${x}" y="${y+6}" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#f3f7fc">${l}</text>`});
-  s+=`<g transform="rotate(${PL[3]})"><path d="M0 ${r-30}L13 ${r-58}L4 ${r-54}L4 -${r-36}L-4 -${r-36}L-4 ${r-54}L-13 ${r-58}Z" fill="${wc(PL[1])}" stroke="#07142a" stroke-width="2"/></g>`;
-  s+=`<circle r="34" fill="#07142a"/><text y="7" text-anchor="middle" style="font-size:22px;font-weight:800;fill:#f3f7fc">${dname(PL[3])}</text>`;
-  $('dial').innerHTML=s;
+  // spotkaart pier
+  $('pmap').innerHTML=spotMap(SP.ijmuiden,{kn:PL[1],d:PL[3]});
   // grafiek
   const svg=$('pchart');
   const draw=()=>{const w=svg.clientWidth||600,h=200,pl=28,pr=10,pt2=12,pb=24,mx=Math.max(32,...P.map(p=>p[2]??p[1]))+2;if(P.length<2){svg.innerHTML='';return}
@@ -505,13 +546,8 @@ function renderSpot(id){
   t+='<tr><th class="rn">Weer</th>'+cols.map(h=>{const[tp,pr,code]=h.wx;const ic=code>=95?'onweer':(code>=51&&code<=67)||(code>=80&&code<=82)?'regen':code<=1?'zon':code===2?'opklaring':'bewolkt';return`<td class="wx">${wxIcon(ic,24)}${tp==null?'':Math.round(tp)+'°'}</td>`}).join('')+'</tr>';
   t+='<tr><th class="rn">Regen mm</th>'+cols.map(h=>`<td class="wx" style="height:24px">${h.wx[1]?h.wx[1]:''}</td>`).join('')+'</tr></tbody>';
   $('mtable').innerHTML=t;
-  // windroos van de spot
-  const r=110,pt=(a,rr)=>[Math.sin(a*Math.PI/180)*rr,-Math.cos(a*Math.PI/180)*rr];
-  const seg=(a,b,c)=>{if(b<=a)b+=360;const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return`<path d="M0 0L${x1} ${y1}A${r} ${r} 0 ${b-a>180?1:0} 1 ${x2} ${y2}Z" fill="${c}" opacity=".8"/>`};
-  let g=`<circle r="${r}" fill="#13304f"/>`;(sp.off||[]).forEach(([a,b])=>g+=seg(a,b,'#ff3b4e'));(sp.ok||[]).forEach(([a,b])=>g+=seg(a,b,'#ffd23f'));(sp.top||[]).forEach(([a,b])=>g+=seg(a,b,'#22e07a'));
-  g+=`<circle r="40" fill="#0d2240"/>`;[['N',0],['O',90],['Z',180],['W',270]].forEach(([l,a])=>{const[x,y]=pt(a,122);g+=`<text x="${x}" y="${y+5}" text-anchor="middle" style="font-size:14px;font-weight:700;fill:#f3f7fc">${l}</text>`});
-  if(L.d!=null)g+=`<g transform="rotate(${L.d})"><path d="M0 34L9 14L2 16L2 -30L-2 -30L-2 16L-9 14Z" fill="#f3f7fc"/></g>`;
-  $('srose').innerHTML=g;
+  // spotkaart
+  $('smap').innerHTML=spotMap(sp,L);
   $('sinfo').innerHTML=sp.info.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+(sp.src?`<dt>Bron</dt><dd><a href="${sp.src[1]}">${sp.src[0]}</a></dd>`:'')+(sp.own?'':`<dt>Alert</dt><dd>Standaard 16 tot 28 kn bij een goede richting. Pas je dit aan, dan krijgt de spot ook alerts.</dd>`);
 }
 

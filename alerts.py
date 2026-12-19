@@ -57,7 +57,7 @@ def launch_mn(d):
 SPOTS = [
     dict(id="ijmuiden", name="IJmuiden Havenhoofd Zuid", short="IJmuiden", lat=52.468, lon=4.545, min=16, max=28,
          top=[(315, 22.5), (180, 247.5)], ok=[(247.5, 315)], off=[(30, 165)], side=True, live="pier", launch=launch_ijm),
-    dict(id="mooienel", name="Mooie Nel", short="Mooie Nel", lat=52.395, lon=4.665, min=17, max=30,
+    dict(id="mooienel", name="Mooie Nel", short="Mooie Nel", lat=52.4045, lon=4.674, min=17, max=30,
          top=[(0, 225)], ok=[], off=[], live="Schiphol", launch=launch_mn),
     dict(id="uitgeestermeer", name="Uitgeestermeer", short="Uitgeestermeer", lat=52.52, lon=4.715, min=16, max=28,
          top=[(247.5, 112.5)], ok=[], off=[]),
