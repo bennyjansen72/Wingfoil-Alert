@@ -5,7 +5,7 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 ## Wat de app moet doen
 
 - Opent met de live wind van de pier van IJmuiden: gemiddelde wind, stoten en richting zijn het belangrijkst, heel duidelijk en gedetailleerd. Daarnaast golfboei Munitiestort 2 en het actuele weer (regen, zon, onweer).
-- Alerts (stap 4, nog te bouwen): de avond van tevoren op basis van de verwachting, en live als het gaande is. Waarschijnlijk via ntfy.sh, net als de Golfsup-app.
+- Alerts (stap 4, 19 dec): pushmeldingen via ntfy.sh, zie "Meldingen" hieronder.
 - Voorbeeld voor stijl en opbouw: https://github.com/bennyjansen72/Golfsup-Zandvoort (modeltabel, windkaart, PWA, GitHub Actions, data-branch).
 
 ## Alertregels (in `SPOTS` in index.html)
@@ -16,6 +16,16 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - Uitgeestermeer en Amstelmeer staan sinds 19 dec bij "Mijn spots" (wens gebruiker; Westeinderplassen kort geprobeerd en op zijn verzoek weer weggehaald): standaard 16 tot 28 kn, richtingen uit de spotgidsen.
 - Lagere spots (IJburg, Muiderzand, Almere Haven, Lelystad Rotonde-spot): standaard 16 tot 28 kn, richtingen uit de genoemde spotgidsen. Geen alerts.
 - Richtingen buiten de regels: "richting niet ideaal".
+
+## Meldingen (`alerts.py`)
+
+- Draait elk kwartier in `.github/workflows/data.yml`, na `fetch_data.py`. Onderwerp in `melding.json` (een GitHub-secret `NTFY_TOPIC` gaat voor). `alerts.json` op de branch `data` onthoudt wat verstuurd is.
+- Alleen "Mijn spots". De alertregels staan als kopie in `SPOTS` in `alerts.py`: pas ze altijd samen met `SPOTS` in index.html aan.
+- Melding waard: top, of onshore oké (pier, boven 18 kn). Niet bij onshore 16–18 kn, richting niet ideaal, offshore of pro's only.
+- Avond: om 18:00 (ntfy `delay`, tot 1,5 uur vooraf ingepland, tot 21:00 alsnog) de verwachting voor morgen: mediaan van de zes modellen, langste blok van minstens 2 goede uren bij daglicht, met "x van 6 modellen eens".
+- Live: overdag tot een uur voor zonsondergang, per spot hooguit één keer per dag. Pier: laatste drie metingen (30 min) goed. Andere spots: twee metingen achter elkaar van het KNMI-station dat de app toont (Schiphol voor Mooie Nel). Pier verouderd: KNMI IJmuiden.
+- Testmelding: Actions, "Metingen en windkaart", Run workflow met "Alleen een testmelding sturen".
+- Buienradar weigert (403) een User-Agent zonder versienummer zoals "wingfoil-alert (GitHub Actions)".
 
 ## Kleuren (wens gebruiker: duidelijk en fel)
 

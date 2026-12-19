@@ -1,14 +1,20 @@
 name: Metingen en windkaart
 
 # Haalt elk kwartier de metingen van Rijkswaterstaat op (pier IJmuiden, golfboeien) en
-# hoogstens elke 3 uur het windraster voor de kaart. Alles komt op de aparte branch "data",
+# hoogstens elke 3 uur het windraster voor de kaart, en verstuurt de pushmeldingen (alerts.py).
+# Alles komt op de aparte branch "data",
 # die altijd maar één commit heeft, zodat main schoon blijft.
 # De app leest raw.githubusercontent.com/<eigenaar>/<repo>/data/live.json en map.json.
 
 on:
   schedule:
     - cron: "4,19,34,49 * * * *"   # elk kwartier; GitHub slaat geplande runs soms over
-  workflow_dispatch: {}
+  workflow_dispatch:         # handmatig starten via het tabblad Actions
+    inputs:
+      test:
+        description: "Alleen een testmelding sturen"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -27,10 +33,16 @@ jobs:
         run: |
           mkdir -p /tmp/out
           if git fetch --depth=1 origin data 2>/dev/null; then
-            for f in live.json map.json; do git show FETCH_HEAD:$f > /tmp/out/$f 2>/dev/null || rm -f /tmp/out/$f; done
+            for f in live.json map.json alerts.json; do git show FETCH_HEAD:$f > /tmp/out/$f 2>/dev/null || rm -f /tmp/out/$f; done
           fi
       - name: Metingen en kaart ophalen
         run: python3 fetch_data.py /tmp/out
+      - name: Pushmeldingen (ntfy)
+        continue-on-error: true   # een fout hier mag de metingen niet tegenhouden
+        timeout-minutes: 5
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 alerts.py /tmp/out ${{ inputs.test && '--test' || '' }}
       - name: Opslaan op de branch data
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -42,5 +54,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add live.json
           [ -f map.json ] && git add map.json || true
+          [ -f alerts.json ] && git add alerts.json || true
           git commit -q -m "Metingen en windkaart"
           git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data

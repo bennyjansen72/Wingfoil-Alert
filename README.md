@@ -6,6 +6,7 @@ Web-app voor wingfoilen in Noord-Holland en rond het IJmeer: https://bennyjansen
 - Per spot een kleurstatus volgens eigen alertregels en het beste moment van de komende dagen.
 - Zes weermodellen naast elkaar: KNMI HARMONIE, DWD ICON-D2, Météo-France AROME, ECMWF, GFS en UKMO.
 - Windkaart van Nederland: verwachting KNMI HARMONIE met tijdbalk, plus de gemeten wind op de KNMI-stations.
+- Pushmeldingen via de app ntfy: om 18:00 de verwachting voor morgen, en live als het nu goed is bij jouw spots.
 
 ## Bestanden
 
@@ -14,6 +15,7 @@ Web-app voor wingfoilen in Noord-Holland en rond het IJmeer: https://bennyjansen
 - `bg.jpg`: achtergrondfoto
 - `geo.json`: kustlijn en IJsselmeer voor de kaart (Natural Earth, publiek domein)
 - `fetch_data.py` + `.github/workflows/data.yml`: haalt elk kwartier de metingen van Rijkswaterstaat op en elke 3 uur het windraster, en zet `live.json` en `map.json` op de branch `data`
+- `alerts.py` + `melding.json`: pushmeldingen via ntfy.sh (draait in dezelfde taak), `alerts.json` op de branch `data` onthoudt wat verstuurd is
 - `CLAUDE.md`: alle keuzes op een rij, zodat een nieuw gesprek met Claude meteen verder kan
 
 ## Waarom een automatische taak?
