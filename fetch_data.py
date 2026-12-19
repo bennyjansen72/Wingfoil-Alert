@@ -9,6 +9,10 @@ import json, os, sys, time, urllib.request, datetime as dt
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 RWS = "https://ddapi20-waterwebservices.rijkswaterstaat.nl/ONLINEWAARNEMINGENSERVICES/OphalenWaarnemingen"
+LAATSTE = "https://ddapi20-waterwebservices.rijkswaterstaat.nl/ONLINEWAARNEMINGENSERVICES/OphalenLaatsteWaarnemingen"
+# Watertemperatuur: het dichtstbijzijnde meetpunt van Rijkswaterstaat bij een spot (zie WT in index.html)
+WATER = ["ijmuiden.buitenhaven", "spaarndam.zijkanaalc", "amsterdam.schellingwouderbrug",
+         "diemen.muidenbrug", "markermeer.midden"]
 UA = {"User-Agent": "wingfoil-alert (GitHub Actions)", "Content-Type": "application/json"}
 
 
@@ -74,6 +78,23 @@ def live():
             "pier": pier, "waves": hm0, "tm": tm[-1] if tm else None, "wdir": th0[-1] if th0 else None}
 
 
+def water():
+    """Laatste watertemperatuur (graden C) per meetpunt: {code: [tijdstip, waarde]}."""
+    d = post(LAATSTE, {"LocatieLijst": [{"Code": c} for c in WATER],
+                       "AquoPlusWaarnemingMetadataLijst": [{"AquoMetadata": {"Compartiment": {"Code": "OW"},
+                                                                             "Grootheid": {"Code": "T"}}}]})
+    res = {}
+    for w in (d or {}).get("WaarnemingenLijst", []):
+        code = w["Locatie"]["Code"]
+        for m in w.get("MetingenLijst", []):
+            v = m["Meetwaarde"].get("Waarde_Numeriek")
+            if v is None or v > 900:
+                continue
+            if code not in res or m["Tijdstip"] > res[code][0]:
+                res[code] = [m["Tijdstip"], round(v, 1)]
+    return res
+
+
 def grid():
     la0, la1, lo0, lo1, st = 50.7, 53.7, 3.2, 7.25, 0.15
     lats = [round(la0 + i * st, 3) for i in range(int(round((la1 - la0) / st)) + 1)]
@@ -104,6 +125,11 @@ def grid():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     L = live()
+    try:
+        L["water"] = water()
+        print("water", L["water"])
+    except Exception as e:  # watertemperatuur mag live.json nooit tegenhouden
+        print("water fout", e)
     if L["pier"]:
         json.dump(L, open(os.path.join(OUT, "live.json"), "w"), separators=(",", ":"))
         print("pier", len(L["pier"]), L["pier"][-1], "golven", L["waves"][-1:] if L["waves"] else None)

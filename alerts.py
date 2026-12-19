@@ -195,6 +195,8 @@ def best_window(sp, h, day):
             continue
         ks = [h.get("wind_speed_10m_" + m, [None] * (i + 1))[i] for m in MODELS]
         gs = [h.get("wind_gusts_10m_" + m, [None] * (i + 1))[i] for m in MODELS]
+        # een stoot is nooit zwakker dan de gemiddelde wind (GFS geeft bij weinig wind soms een lagere)
+        gs = [k if g is not None and k is not None and g < k else g for g, k in zip(gs, ks)]
         ds = [h.get("wind_direction_10m_" + m, [None] * (i + 1))[i] for m in MODELS]
         if sum(k is not None for k in ks) < 3:
             continue

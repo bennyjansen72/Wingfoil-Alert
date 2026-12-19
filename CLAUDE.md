@@ -32,6 +32,16 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - Open-Meteo `forecast_days=7`, de app gebruikt 160 uur vanaf nu. Bij elke spot de kaart "Vijf dagen": per dag de hardste wind (midden van de modellen), stoten, richting, weer rond 13 uur, label volgens de alertregels en de goede uren. Tik op een dag: de uurtabel springt naar die dag.
 - Na ongeveer twee dagen rekenen alleen ECMWF, GFS en UKMO mee; die dagen zijn omrand en de uitleg zegt "minder zeker".
 
+## Watertemperatuur (sinds 19 dec, wens gebruiker)
+
+- `fetch_data.py` haalt elk kwartier de laatste watertemperatuur (Rijkswaterstaat `OphalenLaatsteWaarnemingen`, grootheid T, compartiment OW) op en zet die als `water` in live.json: `{code: [tijdstip, graden]}`.
+- Per spot het dichtstbijzijnde meetpunt (`WT` in index.html, codes ook in `WATER` in fetch_data.py): pier en IJmuiden `ijmuiden.buitenhaven` (1 km), Mooie Nel `spaarndam.zijkanaalc` (2 km), IJburg `amsterdam.schellingwouderbrug` (3 km), Muiderzand `diemen.muidenbrug` (8 km, Amsterdam-Rijnkanaal), Lelystad `markermeer.midden` (13 km). Uitgeestermeer, Amstelmeer en Almere Haven: geen meetpunt in de buurt, dat staat er ook.
+- Nu-pagina: "zeewater" in de kaart van de golfboei. Spotpagina: regel onder het opstapadvies met meetpunt, afstand en tijd. Metingen ouder dan 48 uur worden niet getoond.
+
+## Stoten in de modellen
+
+- GFS geeft bij weinig wind soms een stoot die lager is dan de gemiddelde wind (de gebruiker zag dat, 19 dec). De app en `alerts.py` tonen en rekenen de stoot dan gelijk aan de wind.
+
 ## Spotkaart (sinds 19 dec, wens gebruiker: "kaartje van de spot met de windrichting" op de plek van de windroos)
 
 - Op de Nu-pagina (pier) en bij elke spot: luchtfoto `spots/<id>.jpg` met daarover een SVG (`spotMap()` in index.html): kompasring met top/oké/offshore, pijl en bewegende strepen voor de wind nu, opstapplekken (groen als het nu goed is) en het meetpunt van de pier.
@@ -45,7 +55,7 @@ Top groen #22e07a, oké geel #ffd23f, pro's only paars #b44dff, no go/offshore r
 
 ## Bronnen
 
-- Rijkswaterstaat DDL v2 (`ddapi20-waterwebservices.rijkswaterstaat.nl`, geen CORS, dus via GitHub Actions): pier `ijmuiden.havenhoofd.zuid` WINDSHD F018 (10-minutengemiddelde) en F137 (hoogste 3-secondenstoot), WINDRTG; golven `ijmuiden.munitiestort.2` Hm0 en Tm02, richting Th0 van `ijmuiden.munitiestort.1`.
+- Rijkswaterstaat DDL v2 (`ddapi20-waterwebservices.rijkswaterstaat.nl`, geen CORS, dus via GitHub Actions): pier `ijmuiden.havenhoofd.zuid` WINDSHD F018 (10-minutengemiddelde) en F137 (hoogste 3-secondenstoot), WINDRTG; watertemperatuur (zie hierboven); golven `ijmuiden.munitiestort.2` Hm0 en Tm02, richting Th0 van `ijmuiden.munitiestort.1`.
 - Buienradar-feed (CORS toegestaan, rechtstreeks vanuit de app): KNMI-stations, wind in m/s, weer, temperatuur, regen. Bronvermelding met link verplicht.
 - Open-Meteo (rechtstreeks): zes modellen per spot, hoogstens elke 30 minuten opnieuw opgehaald. Windraster HARMONIE (`knmi_seamless`, 0,15°, 588 punten) via de GitHub-taak, elke 3 uur.
 - Mooie Nel: de gebruiker wilde snelheid en stoten van Windguru-station 1264 (Haarlemsche Jachtclub). Windguru weigert aanroepen vanaf andere sites ("Domain not authorized"), dus niet gebruikt. Nu KNMI Schiphol, met een link naar het Windguru-station. Toestemming vragen aan de club of Windguru is een optie.
