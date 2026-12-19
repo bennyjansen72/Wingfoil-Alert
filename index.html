@@ -73,6 +73,25 @@ button{font:inherit;color:inherit}
 @keyframes smflow{0%{transform:translateY(-480px);opacity:0}12%{opacity:.6}88%{opacity:.6}100%{transform:translateY(480px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.smap .fl{animation:none;opacity:.4}}
 .smleg{margin-top:10px}
+.days5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:12px}
+.d5{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 9px;border:0;border-radius:16px;background:rgba(255,255,255,.07);color:var(--text,#f3f7fc);font:inherit;cursor:pointer;text-align:center;min-width:0}
+.d5:hover{background:rgba(255,255,255,.12)}
+.d5 .dn{font-size:13px;font-weight:700;text-transform:capitalize;white-space:nowrap}
+.d5 .kn{font-size:21px;font-weight:800;line-height:1;padding:5px 0;border-radius:9px;width:84%}
+.d5 .gu,.d5 .hr{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.d5 .dir{display:flex;align-items:center;gap:2px;font-size:12px;font-weight:600}
+.d5 .chip{font-size:11.5px;padding:3px 7px;white-space:nowrap}
+.d5.unc{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+@media(min-width:700px){.d5{padding:14px 6px 12px;gap:7px}.d5 .dn{font-size:15px}.d5 .kn{font-size:28px;width:70%}.d5 .gu,.d5 .hr,.d5 .dir{font-size:13px}.d5 .chip{font-size:13px}}
+.smz{position:absolute;right:8px;bottom:28px;display:flex;flex-direction:column;gap:6px}
+.smz button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(7,20,37,.85);color:#f3f7fc;font:700 24px/1 inherit;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:0 0 2px}
+.smz button:disabled{opacity:.35;cursor:default}
+.smap.zout img{animation:smzout .45s ease-out}.smap.zin img{animation:smzin .45s ease-out}
+.smap.zout svg,.smap.zin svg{animation:smfade .45s ease-out}
+@keyframes smzout{from{transform:scale(2)}to{transform:none}}
+@keyframes smzin{from{transform:scale(.5)}to{transform:none}}
+@keyframes smfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.smap.zout img,.smap.zin img,.smap.zout svg,.smap.zin svg{animation:none}}
 @media(max-width:700px){.pgrid{grid-template-columns:minmax(0,1fr)}}
 .dial{width:100%;max-width:300px;display:block;margin:0 auto}
 /* charts */
@@ -225,13 +244,18 @@ nav.tabs svg{width:24px;height:24px}
   </div></div>
   <div class="wrap">
     <div class="card sec" style="margin-top:6px">
-      <div class="between"><h3>Modellen vergelijken</h3><span class="mute tiny">wind in knopen, komende 2,5 dag</span></div>
+      <div class="between"><h3>Vijf dagen</h3><span class="mute tiny">overdag, midden van de modellen</span></div>
+      <div class="days5" id="days5"></div>
+      <div class="mute tiny" id="days5n" style="margin-top:10px"></div>
+    </div>
+    <div class="card sec">
+      <div class="between"><h3>Modellen vergelijken</h3><span class="mute tiny">wind in knopen, komende dagen</span></div>
       <div class="legend" id="mleg"></div>
       <svg class="chart" id="mchart" height="230"></svg>
       <div class="agree small" id="agree"></div>
     </div>
     <div class="card sec">
-      <div class="between"><h3>Per uur, overdag</h3></div><div class="small" style="margin-top:8px"><span class="sample" style="background:#8fd0ff;color:#0b1d33">8<small>13</small></span>In elk vak: groot de gemiddelde wind, klein de stoten, allebei in knopen.</div>
+      <div class="between" id="uurkaart"><h3>Per uur, overdag</h3></div><div class="small" style="margin-top:8px"><span class="sample" style="background:#8fd0ff;color:#0b1d33">8<small>13</small></span>In elk vak: groot de gemiddelde wind, klein de stoten, allebei in knopen.</div>
       <div class="mt"><table class="m" id="mtable"></table></div>
     </div>
     <div class="tiles sec">
@@ -277,7 +301,7 @@ const hm=iso=>{const d=new Date(iso);return pad(d.getHours())+':'+pad(d.getMinut
 let omCache={};  // modellen hoogstens elke 30 minuten opnieuw (ze worden toch maar een paar keer per dag nieuw berekend)
 async function loadAll(){
   const ids=Object.keys(LL),la=ids.map(k=>LL[k][0]).join(','),lo=ids.map(k=>LL[k][1]).join(','),bust='?t='+Date.now();
-  const om='https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&timezone=Europe%2FAmsterdam&forecast_days=3&wind_speed_unit=kn';
+  const om='https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&timezone=Europe%2FAmsterdam&forecast_days=7&wind_speed_unit=kn';
   const [lv,br,m1,m2,mp,geo]=await Promise.allSettled([
     getJ(RAW+'live.json'+bust),getJ('https://data.buienradar.nl/2.0/feed/json'),
     omCache.m1&&Date.now()-omCache.at<30*60e3?omCache.m1:getJ(om+'&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunrise,sunset&models='+OMM.join(',')),
@@ -298,9 +322,9 @@ async function loadAll(){
   const t0=localHour(new Date());
   if(m1.status==='fulfilled'){const A=Array.isArray(m1.value)?m1.value:[m1.value],B=m2.status==='fulfilled'?(Array.isArray(m2.value)?m2.value:[m2.value]):[];
     ids.forEach((id,n)=>{const a=A[n],h=a.hourly,dy=a.daily,key=p=>Object.keys(dy).find(k=>k.startsWith(p));let i0=h.time.indexOf(t0);if(i0<0)i0=0;
-      const sl=arr=>(arr||[]).slice(i0,i0+60).map(v=>v==null?null:Math.round(v));
+      const sl=arr=>(arr||[]).slice(i0,i0+160).map(v=>v==null?null:Math.round(v));
       const m={};OMM.forEach(mm=>m[mm]=[sl(h['wind_speed_10m_'+mm]),sl(h['wind_gusts_10m_'+mm]),sl(h['wind_direction_10m_'+mm])]);
-      const b=B[n]?.hourly;const wx=b?['temperature_2m','precipitation','weather_code','cloud_cover'].map(k=>(b[k]||[]).slice(i0,i0+60)):[[],[],[],[]];
+      const b=B[n]?.hourly;const wx=b?['temperature_2m','precipitation','weather_code','cloud_cover'].map(k=>(b[k]||[]).slice(i0,i0+160)):[[],[],[],[]];
       X.spots[id]={t0:h.time[i0],sun:[dy[key('sunrise')],dy[key('sunset')]],m,wx}})}
   else X.err.push('Open-Meteo');
   // windkaart
@@ -408,14 +432,34 @@ function strip(sp,hrs){
   const days={};hrs.filter(h=>h.light).forEach(h=>{(days[h.t.toDateString()]??=[]).push(h)});
   return'<div class="cap">Verwachte wind per uur in knopen, kleur volgens jouw alert</div><div class="strip"><div class="d lab"><div class="dl"></div><div class="hl"><span>uur</span></div><div class="hs"><div class="h lab">kn</div></div></div>'+Object.values(days).slice(0,2).map(a=>`<div class="d"><div class="dl">${dayLbl(a[0].t)}</div><div class="hl">${a.map(h=>`<span>${hh(h.t)}</span>`).join('')}</div><div class="hs">${a.map(h=>{const s=status(sp,h.k,h.d);return`<div class="h c-${s}" title="${hh(h.t)}:00, ${Math.round(h.k)} kn, ${LBL[s]}"><b>${Math.round(h.k)}</b></div>`}).join('')}</div></div>`).join('')+'</div>';
 }
+// ---- vijf dagen ----
+const RANK={top:4,ok:3,pro:2,low:1,no:0},SHORT={top:'Top',ok:'Oké',pro:"Pro's",no:'No go',low:'Weinig'};
+const wxKind=code=>code==null?'bewolkt':code>=95?'onweer':(code>=51&&code<=67)||(code>=80&&code<=82)?'regen':code<=1?'zon':code===2?'opklaring':'bewolkt';
+function days5(sp,hrs){
+  const days=[];hrs.forEach(h=>{if(!h.light||h.k==null)return;const k=h.t.toDateString();let d=days[days.length-1];if(!d||d.k!==k){d={k,t:h.t,h:[]};days.push(d)}d.h.push(h)});
+  const today=new Date().toDateString(),tom=new Date(Date.now()+864e5).toDateString();
+  let few=0;
+  const html=days.slice(0,5).map(d=>{
+    const st=d.h.map(h=>status(sp,h.k,h.d)),best=st.reduce((a,b)=>RANK[b]>RANK[a]?b:a,'no');
+    const hm=d.h.reduce((a,b)=>b.k>a.k?b:a),kn=Math.round(hm.k),gs=d.h.map(h=>h.g).filter(v=>v!=null),gu=gs.length?Math.round(Math.max(...gs)):null;
+    let run=null,cur=null;d.h.forEach((h,i)=>{const g=st[i]==='top'||st[i]==='ok';if(g){cur=cur?{a:cur.a,b:h,n:cur.n+1}:{a:h,b:h,n:1};if(!run||cur.n>run.n)run=cur}else cur=null});
+    const nm=Math.max(...d.h.map(h=>h.ks.filter(v=>v!=null).length));if(nm<=3)few=1;
+    const mid=d.h.reduce((a,b)=>Math.abs(b.t.getHours()-13)<Math.abs(a.t.getHours()-13)?b:a);
+    const dn=d.k===today?'Vandaag':d.k===tom?'Morgen':d.t.toLocaleDateString('nl-NL',{weekday:'short'})+' '+d.t.getDate();
+    return`<button type="button" class="d5${nm<=3?' unc':''}" data-day="${d.k}" aria-label="${dn}: tot ${kn} knopen, ${LBL[best]}. Toon de uren."><span class="dn">${dn}</span>${wxIcon(wxKind(mid.wx[2]),24)}<span class="kn" style="${wcs(kn)}">${kn}</span><span class="gu">stoten ${gu??'–'}</span><span class="dir">${arrowSvg(hm.d,16,'#f3f7fc')}${dname(hm.d)}</span><span class="chip c-${best}">${SHORT[best]}</span><span class="hr">${run?hh(run.a.t)+'–'+String(run.b.t.getHours()+1).padStart(2,'0')+' uur':'&nbsp;'}</span></button>`}).join('');
+  return{html,note:(days.length?'Groot getal: de hardste wind van de dag, kleur en label volgens jouw alert. Tik op een dag voor de uren.':'Verwachting niet beschikbaar.')+(few?' Na twee dagen rekenen alleen ECMWF, GFS en UKMO nog mee (omrande dagen): de fijnmazige modellen kijken niet zo ver vooruit, dus minder zeker.':'')};
+}
+addEventListener('click',e=>{const b=e.target.closest('.d5');if(!b)return;const th=document.querySelector(`#mtable th.day[data-day="${b.dataset.day}"]`),mt=document.querySelector('#v-spot .mt');
+  if(th&&mt){const rn=mt.querySelector('th.rn');mt.scrollTo({left:th.offsetLeft-(rn?rn.offsetWidth:0),behavior:'smooth'})}
+  document.getElementById('uurkaart')?.scrollIntoView({behavior:'smooth',block:'start'})});
 // ---- spotkaart: luchtfoto (PDOK, Beeldmateriaal Nederland) met windrichting, goede richtingen en opstapplekken ----
-const SMAP={"ijmuiden":{"c":[52.4641,4.5493],"z":14.36,"w":720,"h":540,"pins":[[52.463693,4.532283,"meet"],[52.4599,4.5527,"ijm"],[52.4698,4.566,"waz"]]},"mooienel":{"c":[52.403,4.675],"z":14.11,"w":720,"h":540,"pins":[[52.40394,4.67992,"dyn"],[52.40611,4.66861,"hjc"]]},"uitgeestermeer":{"c":[52.5338,4.736],"z":14.68,"w":720,"h":540,"pins":[[52.52983,4.73216,"zwaan"]]},"amstelmeer":{"c":[52.8819,4.9133],"z":14.0,"w":720,"h":540,"pins":[[52.8847,4.9163,"lutje"]]},"ijburg":{"c":[52.3655,5.0],"z":14.0,"w":720,"h":540,"pins":[]},"muiderzand":{"c":[52.344,5.125],"z":14.0,"w":720,"h":540,"pins":[]},"almerehaven":{"c":[52.329,5.213],"z":14.0,"w":720,"h":540,"pins":[]},"lelystad":{"c":[52.503,5.417],"z":14.0,"w":720,"h":540,"pins":[]}};
+const SMAP={"ijmuiden":{"c":[52.4641,4.5493],"z":14.36,"w":720,"h":540,"pins":[[52.463693,4.532283,"meet"],[52.4599,4.5527,"ijm"],[52.4698,4.566,"waz"]],"n":3},"mooienel":{"c":[52.403,4.675],"z":14.11,"w":720,"h":540,"pins":[[52.40394,4.67992,"dyn"],[52.40611,4.66861,"hjc"]],"n":3},"uitgeestermeer":{"c":[52.5338,4.736],"z":14.68,"w":720,"h":540,"pins":[[52.52983,4.73216,"zwaan"]],"n":3},"amstelmeer":{"c":[52.8819,4.9133],"z":14.0,"w":720,"h":540,"pins":[[52.8847,4.9163,"lutje"]],"n":3},"ijburg":{"c":[52.3655,5.0],"z":14.0,"w":720,"h":540,"pins":[],"n":3},"muiderzand":{"c":[52.344,5.125],"z":14.0,"w":720,"h":540,"pins":[],"n":3},"almerehaven":{"c":[52.329,5.213],"z":14.0,"w":720,"h":540,"pins":[],"n":3},"lelystad":{"c":[52.503,5.417],"z":14.0,"w":720,"h":540,"pins":[],"n":3}};
 const PINS={meet:['Meetpunt pier',null],ijm:['IJmuiden',[[315,22.5]],'r'],waz:['Wijk aan Zee',[[180,247.5]],'l'],dyn:['Dynamique',[[0,225]],'r'],hjc:['Jachthaven',[[0,180]],'l'],zwaan:['Zwaansmeer',null,'l'],lutje:['Lutjestrand',null,'r']};
 const mrx=(lo,z)=>(lo+180)/360*256*2**z,mry=(la,z)=>{const s=Math.sin(la*Math.PI/180);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**z};
 let smN=0;
-function spotMap(sp,L){
+function spotMap(sp,L,lv=0){
   const M=SMAP[sp.id];if(!M)return'';
-  const W=M.w,H=M.h,cx=W/2,cy=H/2,R=Math.round(H*.36),z=M.z,u='sm'+(++smN),d=L.d,kn=L.kn;
+  const W=M.w,H=M.h,cx=W/2,cy=H/2,R=Math.round(H*.36),z=M.z-lv,u='sm'+(++smN),d=L.d,kn=L.kn;
   const P=(la,lo)=>[cx+mrx(lo,z)-mrx(M.c[1],z),cy+mry(la,z)-mry(M.c[0],z)];
   const pt=(a,r)=>[cx+Math.sin(a*Math.PI/180)*r,cy-Math.cos(a*Math.PI/180)*r];
   const arc=(a,b,r)=>{if(b<=a)b+=360;const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return`M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 ${b-a>180?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`};
@@ -437,18 +481,24 @@ function spotMap(sp,L){
   // opstapplekken en meetpunt
   M.pins.forEach(([la,lo,k])=>{const[x,y]=P(la,lo),[lab,arcs,side]=PINS[k],act=d!=null&&(!arcs||any(arcs,d))&&['top','ok'].includes(status(sp,kn,d));
     if(k==='meet'){s+=`<g filter="url(#${u}s)"><rect x="${x-9}" y="${y-9}" width="18" height="18" rx="3" transform="rotate(45 ${x} ${y})" fill="#f3f7fc" stroke="#07142a" stroke-width="3"/></g>`;
-      const tx=x+18;s+=`<text x="${tx}" y="${y+40}" style="font-size:23px;font-weight:700;fill:#f3f7fc;${halo}">${lab}</text>`;return}
+      const tx=x+18;if(lv<1)s+=`<text x="${tx}" y="${y+40}" style="font-size:23px;font-weight:700;fill:#f3f7fc;${halo}">${lab}</text>`;return}
     const txt=lab,tw=txt.length*12.6+30,left=side==='l'?x-22-tw>8:x+22+tw>W-8,rx=left?x-22-tw:x+22;
     s+=`<g filter="url(#${u}s)"><circle cx="${x}" cy="${y}" r="13" fill="${act?'#22e07a':'#6cc5ff'}" stroke="#07142a" stroke-width="3.5"/>
-      <rect x="${rx}" y="${y-19}" width="${tw}" height="38" rx="19" fill="${act?'#22e07a':'rgba(7,20,37,.84)'}"/>
-      <text x="${rx+15}" y="${y+8}" style="font-size:23px;font-weight:700;fill:${act?'#03281a':'#f3f7fc'}">${esc(txt)}</text></g>`});
+      ${lv<2?`<rect x="${rx}" y="${y-19}" width="${tw}" height="38" rx="19" fill="${act?'#22e07a':'rgba(7,20,37,.84)'}"/>
+      <text x="${rx+15}" y="${y+8}" style="font-size:23px;font-weight:700;fill:${act?'#03281a':'#f3f7fc'}">${esc(txt)}</text>`:''}</g>`});
   // noordpijl, schaal en bron
   s+=`<g transform="translate(${W-40} 44)"><circle r="24" fill="rgba(7,20,37,.75)"/><path d="M0 -15L8 6L0 2L-8 6Z" fill="#f3f7fc"/><text y="19" text-anchor="middle" style="font-size:13px;font-weight:800;fill:#f3f7fc">N</text></g>`;
-  const mpp=156543.03*Math.cos(M.c[0]*Math.PI/180)/2**z,km=1000/mpp>W*.38?500:1000,bl=km/mpp;
-  s+=`<g transform="translate(22 ${H-26})" style="${halo}"><path d="M0 -8V0H${bl.toFixed(0)}V-8" fill="none" stroke="#f3f7fc" stroke-width="3"/><text x="${(bl/2).toFixed(0)}" y="-14" text-anchor="middle" style="font-size:19px;font-weight:700;fill:#f3f7fc;${halo}">${km===1000?'1 km':'500 m'}</text></g>`;
+  const mpp=156543.03*Math.cos(M.c[0]*Math.PI/180)/2**z,km=[250,500,1000,2000,5000,10000].filter(v=>v/mpp<=W*.38).pop()||250,bl=km/mpp;
+  s+=`<g transform="translate(22 ${H-26})" style="${halo}"><path d="M0 -8V0H${bl.toFixed(0)}V-8" fill="none" stroke="#f3f7fc" stroke-width="3"/><text x="${(bl/2).toFixed(0)}" y="-14" text-anchor="middle" style="font-size:19px;font-weight:700;fill:#f3f7fc;${halo}">${km>=1000?km/1000+' km':km+' m'}</text></g>`;
   s+=`<text x="${W-12}" y="${H-12}" text-anchor="end" style="font-size:14px;fill:rgba(243,247,252,.78);${halo};stroke-width:4px">Luchtfoto: Beeldmateriaal Nederland, PDOK</text>`;
-  return`<div class="smap"><img src="spots/${sp.id}.jpg" alt="" decoding="async"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Luchtfoto van ${esc(sp.name)} met de wind nu${d!=null?' uit '+dname(d):''}, de goede richtingen en de opstapplekken">${s}</svg></div>`;
+  const n=M.n||1,zb=n>1?`<div class="smz"><button type="button" data-zm="-1" aria-label="Inzoomen"${lv<=0?' disabled':''}>+</button><button type="button" data-zm="1" aria-label="Uitzoomen"${lv>=n-1?' disabled':''}>−</button></div>`:'';
+  return`<div class="smap" data-sp="${sp.id}" data-lv="${lv}" data-kn="${kn??''}" data-d="${d??''}"><img src="spots/${sp.id}${lv?'-'+lv:''}.jpg" alt="" decoding="async"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Luchtfoto van ${esc(sp.name)} met de wind nu${d!=null?' uit '+dname(d):''}, de goede richtingen en de opstapplekken">${s}</svg>${zb}</div>`;
 }
+// in- en uitzoomen: nieuwe foto eerst laden, dan wisselen met een korte zoombeweging
+addEventListener('click',e=>{const b=e.target.closest('.smz button');if(!b||b.disabled)return;const m=b.closest('.smap'),dz=+b.dataset.zm,lv=+m.dataset.lv+dz,sp=SP[m.dataset.sp];
+  const L={kn:m.dataset.kn===''?null:+m.dataset.kn,d:m.dataset.d===''?null:+m.dataset.d},img=new Image();
+  img.onload=img.onerror=()=>{const t=document.createElement('div');t.innerHTML=spotMap(sp,L,lv);const nw=t.firstElementChild;nw.classList.add(dz>0?'zout':'zin');m.replaceWith(nw);nw.querySelector(`.smz button[data-zm="${dz}"]:not([disabled])`)?.focus({preventScroll:true})};
+  img.src=`spots/${sp.id}${lv?'-'+lv:''}.jpg`});
 const arrowSvg=(d,sz,col)=>`<svg width="${sz}" height="${sz}" viewBox="-10 -10 20 20" aria-hidden="true" style="display:block;margin:auto"><path d="M0 8L5 -6L0 -3L-5 -6Z" fill="${col}" transform="rotate(${Math.round(d??0)})"/></svg>`;
 
 // ---- NU ----
@@ -515,6 +565,7 @@ function renderSpot(id){
   $('schip').innerHTML=`<span class="chip c-${s}">${stext(sp,s,L.kn,L.d)}</span>`;
   $('slive').innerHTML=`<div class="num" style="font-size:52px">${Math.round(L.kn)}<small>kn</small></div><div>stoten ${L.gu==null?'–':Math.round(L.gu)} kn · ${dname(L.d)} ${L.d??''}°<div class="mute tiny">${esc(L.src)}</div></div>`;
   $('slaunch').innerHTML=(sp.launch&&L.d!=null?sp.launch(L.d)+'. ':'')+bestWindow(sp,hrs);
+  {const D5=days5(sp,hrs);$('days5').innerHTML=D5.html;$('days5n').textContent=D5.note}
   $('mleg').innerHTML=MK.map(m=>`<span><i style="background:${MODELS[m][2]}"></i>${MODELS[m][0]} <span style="color:var(--dim)">${MODELS[m][1]}</span></span>`).join('');
   // grafiek met alle modellen
   const svg=$('mchart');
@@ -526,7 +577,7 @@ function renderSpot(id){
     g+=`<rect x="${pl}" y="${y(sp.max)}" width="${w-pl-pr}" height="${y(sp.min)-y(sp.max)}" fill="#22e07a" opacity=".09"/>`;
     [0,10,sp.min,20,sp.max].forEach(v=>g+=`<line x1="${pl}" x2="${w-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${v===sp.min||v===sp.max?'#22e07a':'#2a4567'}" stroke-opacity="${v===sp.min||v===sp.max?.5:1}" stroke-dasharray="${v===sp.min||v===sp.max?'4 4':''}"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`);
     MK.forEach((m,j)=>{let d='',pen=0;hrs.forEach((hr,i)=>{const v=hr.ks[j];if(v==null){pen=0;return}d+=(pen?'L':'M')+x(i)+' '+y(v);pen=1});g+=`<path d="${d}" fill="none" stroke="${MODELS[m][2]}" stroke-width="${j===0?3:1.8}" stroke-linejoin="round" opacity="${j===0?1:.85}"/>`});
-    hrs.forEach((hr,i)=>{if(hr.t.getHours()===0)g+=`<text x="${x(i)+4}" y="${h-8}" style="fill:#f3f7fc">${hr.t.toLocaleDateString('nl-NL',{weekday:'short'})}</text>`;else if(hr.t.getHours()%6===0)g+=`<text x="${x(i)}" y="${h-8}" text-anchor="middle">${hh(hr.t)}</text>`});
+    const stp=(w-pl-pr)/(n-1)*6>=30?6:(w-pl-pr)/(n-1)*12>=30?12:24;hrs.forEach((hr,i)=>{if(hr.t.getHours()===0)g+=`<text x="${x(i)+4}" y="${h-8}" style="fill:#f3f7fc">${hr.t.toLocaleDateString('nl-NL',{weekday:'short'})}</text>`;else if(hr.t.getHours()%stp===0)g+=`<text x="${x(i)}" y="${h-8}" text-anchor="middle">${hh(hr.t)}</text>`});
     g+=`<text x="${pl+4}" y="${pt+12}" style="fill:#f3f7fc">kn</text>`;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g};
   if(window.roM)roM.disconnect();window.roM=new ResizeObserver(draw);roM.observe(svg);
   // eensgezindheid overdag
@@ -536,7 +587,7 @@ function renderSpot(id){
   $('agree').innerHTML=spread==null?'':`<span class="chip ${spread<=4?'c-top':spread<=8?'c-ok':'c-pro'}">${spread<=4?'Modellen zijn het eens':spread<=8?'Modellen verschillen wat':'Modellen verschillen veel'}</span><span class="mute">overdag gemiddeld ${Math.round(spread)} kn verschil tussen hoogste en laagste model${hi?`, het meest op ${dayLbl(hi.t)} ${hh(hi.t)}:00`:''}</span>`;
   // tabel
   const cols=hrs.filter(h=>h.light);const days=[];cols.forEach(h=>{const k=h.t.toDateString();if(!days.length||days[days.length-1][0]!==k)days.push([k,h.t,0]);days[days.length-1][2]++});
-  let t='<thead><tr><th class="rn"></th>'+days.map(([k,d,n])=>`<th class="day" colspan="${n}">${d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'short'})}</th>`).join('')+'</tr><tr><th class="rn" style="font-weight:500;color:var(--mute)">uur</th>'+cols.map(h=>`<th>${hh(h.t)}</th>`).join('')+'</tr></thead><tbody>';
+  let t='<thead><tr><th class="rn"></th>'+days.map(([k,d,n])=>`<th class="day" colspan="${n}" data-day="${k}">${d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'short'})}</th>`).join('')+'</tr><tr><th class="rn" style="font-weight:500;color:var(--mute)">uur</th>'+cols.map(h=>`<th>${hh(h.t)}</th>`).join('')+'</tr></thead><tbody>';
   t+='<tr><th class="rn">Alert</th>'+cols.map(h=>{const s=status(sp,h.k,h.d);return`<td class="st c-${s}" title="${LBL[s]}"></td>`}).join('')+'</tr>';
   t+='<tr><th class="rn">Midden <span class="mute" style="font-weight:400">alle modellen</span></th>'+cols.map(h=>`<td class="c" style="${wcs(h.k)}">${Math.round(h.k)}<small>${h.g==null?'':Math.round(h.g)}</small></td>`).join('')+'</tr>';
   t+='<tr><th class="rn">Richting</th>'+cols.map(h=>`<td class="ar">${arrowSvg(h.d,20,'#f3f7fc')}<span class="tiny mute">${dname(h.d)}</span></td>`).join('')+'</tr>';

@@ -27,10 +27,16 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - Testmelding: Actions, "Metingen en windkaart", Run workflow met "Alleen een testmelding sturen".
 - Buienradar weigert (403) een User-Agent zonder versienummer zoals "wingfoil-alert (GitHub Actions)".
 
+## Vijf dagen (sinds 19 dec, wens gebruiker)
+
+- Open-Meteo `forecast_days=7`, de app gebruikt 160 uur vanaf nu. Bij elke spot de kaart "Vijf dagen": per dag de hardste wind (midden van de modellen), stoten, richting, weer rond 13 uur, label volgens de alertregels en de goede uren. Tik op een dag: de uurtabel springt naar die dag.
+- Na ongeveer twee dagen rekenen alleen ECMWF, GFS en UKMO mee; die dagen zijn omrand en de uitleg zegt "minder zeker".
+
 ## Spotkaart (sinds 19 dec, wens gebruiker: "kaartje van de spot met de windrichting" op de plek van de windroos)
 
 - Op de Nu-pagina (pier) en bij elke spot: luchtfoto `spots/<id>.jpg` met daarover een SVG (`spotMap()` in index.html): kompasring met top/oké/offshore, pijl en bewegende strepen voor de wind nu, opstapplekken (groen als het nu goed is) en het meetpunt van de pier.
 - Luchtfoto's: PDOK Luchtfoto RGB (Beeldmateriaal Nederland, CC BY 4.0, bronvermelding staat op de kaart). Open zee zonder foto wordt vloeiend opgevuld. Gemaakt met `scripts/spotmaps.py` in project-files (`wingfoil-app/scripts/`); de beeldgegevens (midden, zoom, punten) staan als `SMAP` in index.html. Nieuwe spot: kader toevoegen, script draaien, `SMAP` bijwerken.
+- Uitzoomen (wens gebruiker): knoppen + en − op de kaart, drie niveaus: `spots/<id>.jpg` (dichtbij), `<id>-1.jpg` (2x zo breed), `<id>-2.jpg` (4x zo breed). Op het verste niveau geen namen bij de punten.
 - Opstapplekken: IJmuiden (strand ten zuiden van de Zuidpier), Wijk aan Zee (strand ten noorden van de Noordpier), meetpunt = kop Zuidpier (RWS 52,4637 N 4,5323 O). Mooie Nel: Dynamique (De Laars 14, oostoever) en Jachthaven (Haarlemsche Jachtclub, westoever). Uitgeestermeer: recreatieterrein Zwaansmeer. Amstelmeer: Lutjestrand. Lagere spots: geen punten (plek niet precies bekend).
 
 ## Kleuren (wens gebruiker: duidelijk en fel)
