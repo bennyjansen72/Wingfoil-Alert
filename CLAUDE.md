@@ -13,8 +13,8 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - IJmuiden Havenhoofd Zuid (één spot, sinds 19 dec: de gebruiker vond IJmuiden en Noordpier Wijk aan Zee apart onzinnig; naam = officiële naam van het meetpunt, Rijkswaterstaat "IJmuiden, havenhoofd, zuid"): top bij NW tot N/NO (315°–22,5°, opstappen in IJmuiden) en bij Z tot W/ZW (180°–247,5°, opstappen bij de Noordpier Wijk aan Zee), 16 tot 28 kn; boven 28 kn pro's only. W/ZW tot NW (247,5°–315°) is onshore: bij 16–18 kn "niet top", daarboven gewoon "oké".
 - Offshore (door Claude bepaald op verzoek van de gebruiker, uitleg staat in de app): 30° tot 165° = no go. Side-off 15°–30° en 165°–195°: waarschuwing. Kust loopt ongeveer NNO–ZZW.
 - Mooie Nel (Haarlem): 17 tot 30 kn gemiddeld; boven 30 pro's only. N tot ZW: opstappen bij Dynamique; N tot Z: bij de jachthaven.
-- Uitgeestermeer en Westeinderplassen (Surfeiland Aalsmeer) staan sinds 19 dec bij "Mijn spots" (wens gebruiker): standaard 16 tot 28 kn. Westeinderplassen: ZW tot NW top, N en Z oké, O (45°–135°) aflandig = no go; afgeleid uit de ligging van de opstapplek, geen spotgids gevonden.
-- Lagere spots (IJburg, Muiderzand, Almere Haven, Lelystad Rotonde-spot, Amstelmeer): standaard 16 tot 28 kn, richtingen uit de genoemde spotgidsen. Geen alerts.
+- Uitgeestermeer en Amstelmeer staan sinds 19 dec bij "Mijn spots" (wens gebruiker; Westeinderplassen kort geprobeerd en op zijn verzoek weer weggehaald): standaard 16 tot 28 kn, richtingen uit de spotgidsen.
+- Lagere spots (IJburg, Muiderzand, Almere Haven, Lelystad Rotonde-spot): standaard 16 tot 28 kn, richtingen uit de genoemde spotgidsen. Geen alerts.
 - Richtingen buiten de regels: "richting niet ideaal".
 
 ## Kleuren (wens gebruiker: duidelijk en fel)
