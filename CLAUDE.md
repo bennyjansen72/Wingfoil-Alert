@@ -29,6 +29,10 @@ Top groen #22e07a, oké geel #ffd23f, pro's only paars #b44dff, no go/offshore r
 - Open-Meteo (rechtstreeks): zes modellen per spot, hoogstens elke 30 minuten opnieuw opgehaald. Windraster HARMONIE (`knmi_seamless`, 0,15°, 588 punten) via de GitHub-taak, elke 3 uur.
 - Mooie Nel: de gebruiker wilde snelheid en stoten van Windguru-station 1264 (Haarlemsche Jachtclub). Windguru weigert aanroepen vanaf andere sites ("Domain not authorized"), dus niet gebruikt. Nu KNMI Schiphol, met een link naar het Windguru-station. Toestemming vragen aan de club of Windguru is een optie.
 
+## Icoon
+
+Keuze gebruiker (19 dec): versie D "Zonnecirkel", een gestileerd silhouet van zijn eigen foto (rijder, board, turquoise wing, zonder logo's) in een oranje zonnecirkel op donker. Bron: `ontwerp/icoon.svg`; de png's zijn daaruit gemaakt. Na een nieuw icoon moet de gebruiker de app opnieuw op het beginscherm zetten.
+
 ## Werkafspraken
 
 - Na elke wijziging het versienummer in `sw.js` ophogen.
