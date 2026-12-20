@@ -31,6 +31,7 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 
 - Open-Meteo `forecast_days=7`, de app gebruikt 160 uur vanaf nu. Bij elke spot de kaart "Vijf dagen": per dag de hardste wind (midden van de modellen), stoten, richting, weer rond 13 uur, label volgens de alertregels en de goede uren. Tik op een dag: de uurtabel springt naar die dag.
 - Na ongeveer twee dagen rekenen alleen ECMWF, GFS en UKMO mee; die dagen zijn omrand en de uitleg zegt "minder zeker".
+- Sinds 20 dec (wens gebruiker: "ziet er heel mooi uit") staan dezelfde vijf dagvakken ook op de kaarten van Mijn spots (Nu en Spots), in plaats van de uurstrook. Tik op een dag: de spot opent bij de uren van die dag.
 
 ## Watertemperatuur (sinds 19 dec, wens gebruiker)
 

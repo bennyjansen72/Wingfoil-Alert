@@ -443,7 +443,7 @@ function strip(sp,hrs){
 // ---- vijf dagen ----
 const RANK={top:4,ok:3,pro:2,low:1,no:0},SHORT={top:'Top',ok:'Oké',pro:"Pro's",no:'No go',low:'Weinig'};
 const wxKind=code=>code==null?'bewolkt':code>=95?'onweer':(code>=51&&code<=67)||(code>=80&&code<=82)?'regen':code<=1?'zon':code===2?'opklaring':'bewolkt';
-function days5(sp,hrs){
+function days5(sp,hrs,inCard){
   const days=[];hrs.forEach(h=>{if(!h.light||h.k==null)return;const k=h.t.toDateString();let d=days[days.length-1];if(!d||d.k!==k){d={k,t:h.t,h:[]};days.push(d)}d.h.push(h)});
   const today=new Date().toDateString(),tom=new Date(Date.now()+864e5).toDateString();
   let few=0;
@@ -454,12 +454,16 @@ function days5(sp,hrs){
     const nm=Math.max(...d.h.map(h=>h.ks.filter(v=>v!=null).length));if(nm<=3)few=1;
     const mid=d.h.reduce((a,b)=>Math.abs(b.t.getHours()-13)<Math.abs(a.t.getHours()-13)?b:a);
     const dn=d.k===today?'Vandaag':d.k===tom?'Morgen':d.t.toLocaleDateString('nl-NL',{weekday:'short'})+' '+d.t.getDate();
-    return`<button type="button" class="d5${nm<=3?' unc':''}" data-day="${d.k}" aria-label="${dn}: tot ${kn} knopen, ${LBL[best]}. Toon de uren."><span class="dn">${dn}</span>${wxIcon(wxKind(mid.wx[2]),24)}<span class="kn" style="${wcs(kn)}">${kn}</span><span class="gu">stoten ${gu??'–'}</span><span class="dir">${arrowSvg(hm.d,16,'#f3f7fc')}${dname(hm.d)}</span><span class="chip c-${best}">${SHORT[best]}</span><span class="hr">${run?hh(run.a.t)+'–'+String(run.b.t.getHours()+1).padStart(2,'0')+' uur':'&nbsp;'}</span></button>`}).join('');
+    const tag=inCard?'span':'button';
+    return`<${tag}${inCard?'':' type="button"'} class="d5${nm<=3?' unc':''}" data-day="${d.k}" aria-label="${dn}: tot ${kn} knopen, ${LBL[best]}. Toon de uren."><span class="dn">${dn}</span>${wxIcon(wxKind(mid.wx[2]),24)}<span class="kn" style="${wcs(kn)}">${kn}</span><span class="gu">stoten ${gu??'–'}</span><span class="dir">${arrowSvg(hm.d,16,'#f3f7fc')}${dname(hm.d)}</span><span class="chip c-${best}">${SHORT[best]}</span><span class="hr">${run?hh(run.a.t)+'–'+String(run.b.t.getHours()+1).padStart(2,'0')+' uur':'&nbsp;'}</span></${tag}>`}).join('');
   return{html,note:(days.length?'Groot getal: de hardste wind van de dag, kleur en label volgens jouw alert. Tik op een dag voor de uren.':'Verwachting niet beschikbaar.')+(few?' Na twee dagen rekenen alleen ECMWF, GFS en UKMO nog mee (omrande dagen): de fijnmazige modellen kijken niet zo ver vooruit, dus minder zeker.':'')};
 }
-addEventListener('click',e=>{const b=e.target.closest('.d5');if(!b)return;const th=document.querySelector(`#mtable th.day[data-day="${b.dataset.day}"]`),mt=document.querySelector('#v-spot .mt');
+function jumpDay(k){const th=document.querySelector(`#mtable th.day[data-day="${k}"]`),mt=document.querySelector('#v-spot .mt');
   if(th&&mt){const rn=mt.querySelector('th.rn');mt.scrollTo({left:th.offsetLeft-(rn?rn.offsetWidth:0),behavior:'smooth'})}
-  document.getElementById('uurkaart')?.scrollIntoView({behavior:'smooth',block:'start'})});
+  document.getElementById('uurkaart')?.scrollIntoView({behavior:'smooth',block:'start'})}
+addEventListener('click',e=>{const b=e.target.closest('.d5');if(!b)return;const card=b.closest('a.spot');
+  if(card){e.preventDefault();location.hash=card.getAttribute('href');setTimeout(()=>jumpDay(b.dataset.day),120);return}
+  jumpDay(b.dataset.day)});
 // ---- spotkaart: luchtfoto (PDOK, Beeldmateriaal Nederland) met windrichting, goede richtingen en opstapplekken ----
 const SMAP={"ijmuiden":{"c":[52.4641,4.5493],"z":14.36,"w":720,"h":540,"pins":[[52.463693,4.532283,"meet"],[52.4599,4.5527,"ijm"],[52.4698,4.566,"waz"]],"n":3},"mooienel":{"c":[52.403,4.675],"z":14.11,"w":720,"h":540,"pins":[[52.40394,4.67992,"dyn"],[52.40611,4.66861,"hjc"]],"n":3},"uitgeestermeer":{"c":[52.5338,4.736],"z":14.68,"w":720,"h":540,"pins":[[52.52983,4.73216,"zwaan"]],"n":3},"amstelmeer":{"c":[52.8819,4.9133],"z":14.0,"w":720,"h":540,"pins":[[52.8847,4.9163,"lutje"]],"n":3},"ijburg":{"c":[52.3655,5.0],"z":14.0,"w":720,"h":540,"pins":[],"n":3},"muiderzand":{"c":[52.344,5.125],"z":14.0,"w":720,"h":540,"pins":[],"n":3},"almerehaven":{"c":[52.329,5.213],"z":14.0,"w":720,"h":540,"pins":[],"n":3},"lelystad":{"c":[52.503,5.417],"z":14.0,"w":720,"h":540,"pins":[],"n":3}};
 const PINS={meet:['Meetpunt pier',null],ijm:['IJmuiden',[[315,22.5]],'r'],waz:['Wijk aan Zee',[[180,247.5]],'l'],dyn:['Dynamique',[[0,225]],'r'],hjc:['Jachthaven',[[0,180]],'l'],zwaan:['Zwaansmeer',null,'l'],lutje:['Lutjestrand',null,'r']};
@@ -566,7 +570,7 @@ function spotCard(sp){
   const L=live(sp),s=status(sp,L.kn,L.d),hrs=fc(sp.id);
   return`<a class="spot" href="#spot-${sp.id}"><div class="between"><div><h3>${sp.name}</h3><div class="mute tiny">${sp.area}</div></div><span class="chip c-${s}">${stext(sp,s,L.kn,L.d)}</span></div>
   <div class="row" style="margin-top:12px;gap:12px"><div class="live">${Math.round(L.kn)}<small> kn</small></div><div class="small">stoten ${L.gu==null?'–':Math.round(L.gu)} · ${dname(L.d)}<div class="mute tiny">${esc(L.src)}</div></div></div>
-  ${strip(sp,hrs)}<div class="best small">${bestWindow(sp,hrs)}</div></a>`;
+  ${(()=>{const D5=days5(sp,hrs,1);return D5.html?`<div class="cap">Komende dagen: hardste wind per dag in knopen</div><div class="days5">${D5.html}</div>`:''})()}<div class="best small">${bestWindow(sp,hrs)}</div></a>`;
 }
 
 // ---- SPOTS ----
