@@ -14,7 +14,7 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - Offshore (door Claude bepaald op verzoek van de gebruiker, uitleg staat in de app): 30° tot 165° = no go. Side-off 15°–30° en 165°–195°: waarschuwing. Kust loopt ongeveer NNO–ZZW.
 - Mooie Nel (Haarlem): 17 tot 30 kn gemiddeld; boven 30 pro's only. N tot ZW: opstappen bij Dynamique; N tot Z: bij de jachthaven.
 - Uitgeestermeer en Amstelmeer staan sinds 19 dec bij "Mijn spots" (wens gebruiker; Westeinderplassen kort geprobeerd en op zijn verzoek weer weggehaald): standaard 16 tot 28 kn, richtingen uit de spotgidsen.
-- Lagere spots (IJburg, Muiderzand, Almere Haven, Lelystad Rotonde-spot): standaard 16 tot 28 kn, richtingen uit de genoemde spotgidsen. Geen alerts.
+- Lagere spots (IJburg, Muiderzand, Lelystad Rotonde-spot): standaard 16 tot 28 kn, richtingen uit de genoemde spotgidsen. Geen alerts. Almere Haven is op 20 dec weggehaald (wens gebruiker).
 - Richtingen buiten de regels: "richting niet ideaal".
 
 ## Meldingen (`alerts.py`)
@@ -36,8 +36,12 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 ## Watertemperatuur (sinds 19 dec, wens gebruiker)
 
 - `fetch_data.py` haalt elk kwartier de laatste watertemperatuur (Rijkswaterstaat `OphalenLaatsteWaarnemingen`, grootheid T, compartiment OW) op en zet die als `water` in live.json: `{code: [tijdstip, graden]}`.
-- Per spot het dichtstbijzijnde meetpunt (`WT` in index.html, codes ook in `WATER` in fetch_data.py): pier en IJmuiden `ijmuiden.buitenhaven` (1 km), Mooie Nel `spaarndam.zijkanaalc` (2 km), IJburg `amsterdam.schellingwouderbrug` (3 km), Muiderzand `diemen.muidenbrug` (8 km, Amsterdam-Rijnkanaal), Lelystad `markermeer.midden` (13 km). Uitgeestermeer, Amstelmeer en Almere Haven: geen meetpunt in de buurt, dat staat er ook.
+- Per spot het dichtstbijzijnde meetpunt (`WT` in index.html, codes ook in `WATER` in fetch_data.py): pier en IJmuiden `ijmuiden.buitenhaven` (1 km), Mooie Nel `spaarndam.zijkanaalc` (2 km), IJburg `amsterdam.schellingwouderbrug` (3 km), Muiderzand `diemen.muidenbrug` (8 km, Amsterdam-Rijnkanaal), Lelystad `markermeer.midden` (13 km). Uitgeestermeer en Amstelmeer: geen meetpunt in de buurt, dat staat er ook.
 - Nu-pagina: "zeewater" in de kaart van de golfboei. Spotpagina: regel onder het opstapadvies met meetpunt, afstand en tijd. Metingen ouder dan 48 uur worden niet getoond.
+
+## Uurtabel
+
+- De eerste kolom (modelnamen) is smal en doorzichtig (wens gebruiker 20 dec): korte namen (`MSHORT`: HARM, ICON, AROME, ECMWF, GFS, UKMO), half doorzichtige achtergrond met vervaging. De volledige namen staan in de legenda erboven.
 
 ## Stoten in de modellen
 
