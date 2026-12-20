@@ -54,6 +54,14 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - Uitzoomen (wens gebruiker): knoppen + en − op de kaart, drie niveaus: `spots/<id>.jpg` (dichtbij), `<id>-1.jpg` (2x zo breed), `<id>-2.jpg` (4x zo breed). Op het verste niveau geen namen bij de punten.
 - Opstapplekken: IJmuiden (strand ten zuiden van de Zuidpier), Wijk aan Zee (strand ten noorden van de Noordpier), meetpunt = kop Zuidpier (RWS 52,4637 N 4,5323 O). Mooie Nel: Dynamique (De Laars 14, oostoever) en Jachthaven (Haarlemsche Jachtclub, westoever). Uitgeestermeer: recreatieterrein Zwaansmeer. Amstelmeer: Lutjestrand. Lagere spots: geen punten (plek niet precies bekend).
 
+## Windkaart (sinds 20 dec, wens gebruiker: "veel rijker, elke wingfoiler moet er blij van worden")
+
+- Leaflet 1.9.4 staat zelf in `lib/` (geen CDN). Ondergrond PDOK BRT-Achtergrondkaart "grijs" (EPSG:3857), met `mix-blend-mode: multiply` boven het windveld, zodat plaatsnamen en kustlijn zichtbaar blijven. `geo.json` is weg.
+- `map.json` v2 (`grid()` in fetch_data.py, elke 3 uur): elk uur, vanaf 2 uur geleden tot ongeveer 2,5 dag vooruit, op twee rasters: heel NL 0,15° en fijn 0,05° rond de spots (52,2–53,0 N, 4,3–5,55 O). Per uur wind, stoten, richting (5°), regen (0,2 mm) met onweer (+43). Eén teken per waarde (`ABC`), ongeveer 90 kB gezipt. `live.json` krijgt `map` (tijdstip van de kaart): de app haalt map.json alleen opnieuw op als dat verandert. De app leest ook nog het oude formaat.
+- Kaart: lagen Wind, Stoten, Wingbaar (16–28 groen, 28–35 pro's, daarboven te hard), Regen (met onweer); bewegende windstrepen (knop Stroming); spots als bolletjes met verwachting (midden van de zes modellen), stoten, richting en een rand in de statuskleur; bij Nu de KNMI-stations en de pier; knoppen Mijn spots, NL en Waar ben ik.
+- Onder de kaart: tijdlijn met per uur de beste status van Mijn spots (nacht donker), "Beste kans op de kaart", een kaart met de wind op de getikte plek en een uurgrafiek, en de ranglijst "Spots nu/om ...".
+- Open-Meteo geeft vanuit de Claude-omgeving vaak 429: test met nepdata (scripts in project-files `wingfoil-app/windkaart/`).
+
 ## Kleuren (wens gebruiker: duidelijk en fel)
 
 Top groen #22e07a, oké geel #ffd23f, pro's only paars #b44dff, no go/offshore rood #ff3b4e, te weinig wind zwart met witte tekst (keuze gebruiker). Windschaal lichtblauw (0) via groen (16) en geel naar oranje, rood en paars. Thema "Noordzee" (19 dec, vervangt "Texel" waar de gebruiker niet tevreden over was; vrije hand, rider moet goed zichtbaar zijn): foto van een rider met witte wing en rood board op blauwgroen water met duinen. Lichte lucht bovenin (donkere tekst in de bovenbalk), donkerblauw water onderin met donkere glazen kaarten rgba(9,27,48,.62), tekst #f3f7fc, grijs #b4c4d8, accent ijsblauw #6cc5ff. Geen rood als accent: rood betekent no go. `bg.jpg` = staande uitsnede (rider groot op de telefoon), `bg-wide.jpg` = foto rechts met links aangevulde lucht en water, zodat de data links vrij staat. Statusbalk iOS "default". Eerdere thema's: zie git-geschiedenis en scripts in project-files. Bij elk getal staat wat het is (uur, kn, stoten): de gebruiker vond dat eerst onduidelijk.
@@ -62,7 +70,7 @@ Top groen #22e07a, oké geel #ffd23f, pro's only paars #b44dff, no go/offshore r
 
 - Rijkswaterstaat DDL v2 (`ddapi20-waterwebservices.rijkswaterstaat.nl`, geen CORS, dus via GitHub Actions): pier `ijmuiden.havenhoofd.zuid` WINDSHD F018 (10-minutengemiddelde) en F137 (hoogste 3-secondenstoot), WINDRTG; watertemperatuur (zie hierboven); golven `ijmuiden.munitiestort.2` Hm0 en Tm02, richting Th0 van `ijmuiden.munitiestort.1`.
 - Buienradar-feed (CORS toegestaan, rechtstreeks vanuit de app): KNMI-stations, wind in m/s, weer, temperatuur, regen. Bronvermelding met link verplicht.
-- Open-Meteo (rechtstreeks): zes modellen per spot, hoogstens elke 30 minuten opnieuw opgehaald. Windraster HARMONIE (`knmi_seamless`, 0,15°, 588 punten) via de GitHub-taak, elke 3 uur.
+- Open-Meteo (rechtstreeks): zes modellen per spot, hoogstens elke 30 minuten opnieuw opgehaald. Windraster HARMONIE (`knmi_seamless`, 588 + 442 punten) via de GitHub-taak, elke 3 uur (zie Windkaart).
 - Mooie Nel: de gebruiker wilde snelheid en stoten van Windguru-station 1264 (Haarlemsche Jachtclub). Windguru weigert aanroepen vanaf andere sites ("Domain not authorized"), dus niet gebruikt. Nu KNMI Schiphol, met een link naar het Windguru-station. Toestemming vragen aan de club of Windguru is een optie.
 
 ## Icoon

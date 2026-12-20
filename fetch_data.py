@@ -3,9 +3,11 @@
 rechtstreekse aanroep vanuit de app toe (geen CORS), daarom draait dit in GitHub Actions.
 
 Gebruik: python3 fetch_data.py <map met vorige bestanden en uitvoer>
-Schrijft live.json (altijd) en map.json (als het vorige ouder is dan 3 uur).
+Schrijft live.json (altijd) en map.json (als het vorige ouder is dan 3 uur): elk uur wind,
+stoten, richting, regen en onweer op twee rasters (heel Nederland en fijn rond de spots).
 """
 import json, os, sys, time, urllib.request, datetime as dt
+from zoneinfo import ZoneInfo
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 RWS = "https://ddapi20-waterwebservices.rijkswaterstaat.nl/ONLINEWAARNEMINGENSERVICES/OphalenWaarnemingen"
@@ -95,31 +97,75 @@ def water():
     return res
 
 
-def grid():
-    la0, la1, lo0, lo1, st = 50.7, 53.7, 3.2, 7.25, 0.15
-    lats = [round(la0 + i * st, 3) for i in range(int(round((la1 - la0) / st)) + 1)]
-    lons = [round(lo0 + j * st, 3) for j in range(int(round((lo1 - lo0) / st)) + 1)]
-    pts = [(a, b) for a in lats for b in lons]
-    S, D, times = [], [], None
+# Windkaart: een grof raster over heel Nederland en een fijn raster rond de spots in Noord-Holland,
+# IJmeer en Markermeer (HARMONIE rekent op 2 km, het fijne raster volgt dat zo goed als het kan).
+RASTERS = [(50.7, 53.7, 3.2, 7.25, 0.15), (52.2, 53.0, 4.3, 5.55, 0.05)]
+# Compact opslaan: elke waarde is één teken (code 40 tot 126, zonder backslash); "!" = geen waarde.
+ABC = "".join(chr(c) for c in range(40, 127) if c != 92)
+
+
+def enc(v, top=len(ABC) - 1):
+    return "!" if v is None else ABC[max(0, min(top, int(round(v))))]
+
+
+def fetch_points(pts):
+    out, times = [], None
     for i in range(0, len(pts), 100):  # Open-Meteo: hoogstens 600 punten per minuut
         ch = pts[i:i + 100]
-        url = ("https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&hourly=wind_speed_10m,wind_direction_10m"
+        url = ("https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s"
+               "&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,weather_code"
                "&models=knmi_seamless&wind_speed_unit=kn&timezone=Europe%%2FAmsterdam&forecast_days=3"
                % (",".join(str(p[0]) for p in ch), ",".join(str(p[1]) for p in ch)))
         r = get(url)
         if not r:
-            return None
+            return None, None
         for x in (r if isinstance(r, list) else [r]):
             times = x["hourly"]["time"]
-            S.append(x["hourly"]["wind_speed_10m"])
-            D.append(x["hourly"]["wind_direction_10m"])
+            out.append(x["hourly"])
         if i + 100 < len(pts):
             time.sleep(12)
-    idx = list(range(0, len(times), 2))  # elke 2 uur
-    return {"made": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "lats": lats, "lons": lons,
-            "time": [times[i] for i in idx],
-            "s": [[None if S[p][i] is None else round(S[p][i]) for p in range(len(S))] for i in idx],
-            "d": [[None if D[p][i] is None else round(D[p][i] / 5) for p in range(len(D))] for i in idx]}
+    return out, times
+
+
+def mapmade(p):
+    try:
+        return json.load(open(p)).get("made")
+    except Exception:
+        return None
+
+
+def grid():
+    now = dt.datetime.now(dt.timezone.utc)
+    res, times = [], None
+    for la0, la1, lo0, lo1, st in RASTERS:
+        lats = [round(la0 + i * st, 3) for i in range(int(round((la1 - la0) / st)) + 1)]
+        lons = [round(lo0 + j * st, 3) for j in range(int(round((lo1 - lo0) / st)) + 1)]
+        H, times = fetch_points([(a, b) for a in lats for b in lons])
+        if not H:
+            return None
+        res.append((lats, lons, H))
+        time.sleep(12)
+    # vanaf twee uur geleden (lokale tijd), elk uur
+    loc = (now - dt.timedelta(hours=2)).astimezone(ZoneInfo("Europe/Amsterdam"))
+    start = loc.strftime("%Y-%m-%dT%H:00")
+    idx = [i for i, t in enumerate(times) if t >= start]
+    out = {"v": 2, "made": now.isoformat(timespec="seconds"), "time": [times[i] for i in idx], "grids": []}
+    for lats, lons, H in res:
+        g = {"lats": lats, "lons": lons, "s": [], "g": [], "d": [], "r": []}
+        for i in idx:
+            s = [h["wind_speed_10m"][i] for h in H]
+            g["s"].append("".join(enc(v) for v in s))
+            # een stoot is nooit zwakker dan de gemiddelde wind
+            g["g"].append("".join(enc(None if v is None else max(v, w or 0)) for v, w in zip((h["wind_gusts_10m"][i] for h in H), s)))
+            g["d"].append("".join(enc(None if h["wind_direction_10m"][i] is None else h["wind_direction_10m"][i] / 5 % 72) for h in H))
+            # regen in stappen van 0,2 mm per uur (tot 8 mm), plus 43 bij onweer (weercode 95 en hoger)
+            rr = []
+            for h in H:
+                p, c = h["precipitation"][i], h["weather_code"][i]
+                rr.append("!" if p is None else enc(min(42, round(p / 0.2)) + (43 if (c or 0) >= 95 else 0)))
+            g["r"].append("".join(rr))
+        out["grids"].append(g)
+    return out
 
 
 if __name__ == "__main__":
@@ -130,20 +176,22 @@ if __name__ == "__main__":
         print("water", L["water"])
     except Exception as e:  # watertemperatuur mag live.json nooit tegenhouden
         print("water fout", e)
-    if L["pier"]:
-        json.dump(L, open(os.path.join(OUT, "live.json"), "w"), separators=(",", ":"))
-        print("pier", len(L["pier"]), L["pier"][-1], "golven", L["waves"][-1:] if L["waves"] else None)
     mp = os.path.join(OUT, "map.json")
-    old = None
     try:
         old = json.load(open(mp))
         age = dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(old["made"])
+        if old.get("v") != 2:  # oude opmaak: meteen vervangen
+            age = dt.timedelta(days=9)
     except Exception:
         age = dt.timedelta(days=9)
     if age > dt.timedelta(hours=3):
         g = grid()
         if g:
             json.dump(g, open(mp, "w"), separators=(",", ":"))
-            print("kaart nieuw", len(g["time"]), "tijdstappen")
+            print("kaart nieuw", len(g["time"]), "tijdstappen", os.path.getsize(mp), "bytes")
     else:
         print("kaart nog vers", age)
+    if L["pier"]:
+        L["map"] = mapmade(mp)  # de app haalt map.json alleen opnieuw op als dit verandert
+        json.dump(L, open(os.path.join(OUT, "live.json"), "w"), separators=(",", ":"))
+        print("pier", len(L["pier"]), L["pier"][-1], "golven", L["waves"][-1:] if L["waves"] else None)

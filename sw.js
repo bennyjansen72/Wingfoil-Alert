@@ -1,7 +1,7 @@
 // Service worker: app-bestanden bewaren zodat de app snel en offline opent; gegevens altijd eerst van het netwerk.
 // Verhoog CACHE na elke wijziging, anders blijft een geïnstalleerde app de oude versie tonen.
-const CACHE = "wingfoil-v12";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon-32.png", "./bg.jpg", "./bg-wide.jpg", "./geo.json", "./spots/ijmuiden.jpg"];
+const CACHE = "wingfoil-v13";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon-32.png", "./bg.jpg", "./bg-wide.jpg", "./lib/leaflet.js", "./lib/leaflet.css", "./spots/ijmuiden.jpg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
