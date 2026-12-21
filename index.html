@@ -254,7 +254,7 @@ nav.tabs svg{width:24px;height:24px}
 
   <div class="wrap">
     <div class="card" style="margin-top:4px">
-      <div class="between"><h3>Pier vandaag</h3><span class="mute tiny">wind en stoten in knopen, laatste 6 uur</span></div>
+      <div class="between"><h3>Pier vandaag</h3><span class="mute tiny" id="pnote">wind en stoten in knopen, laatste 6 uur</span></div>
       <div class="pgrid" style="margin-top:8px">
         <div><div id="pmap"></div><div class="legend smleg"><span><i style="background:var(--top)"></i>top</span><span><i style="background:var(--ok)"></i>oké</span><span><i style="background:var(--no)"></i>offshore, no go</span><span><i style="background:var(--acc)"></i>opstapplek (groen: nu goed)</span><span>pijl: wind nu</span></div></div>
         <svg class="chart" id="pchart" height="200"></svg>
@@ -394,12 +394,15 @@ async function loadAll(){
   // stations KNMI via Buienradar
   if(br.status==='fulfilled'){const b=br.value;X.st=b.actual.stationmeasurements.map(x=>[String(x.stationname).replace('Meetstation ',''),x.lat,x.lon,x.windspeed==null?null:Math.round(x.windspeed*KN),x.windgusts==null?null:Math.round(x.windgusts*KN),x.winddirectiondegrees??null,x.weatherdescription??'',x.temperature??null,x.precipitation??null,x.timestamp]);X.report=b.forecast?.weatherreport?.summary||''}
   else{X.st=[];X.report='';X.err.push('Buienradar')}
-  // pier en golven
+  // pier en golven; valt de pier weg of loopt hij meer dan een uur achter, dan de wind van KNMI IJmuiden (rechtstreeks)
+  const ij=X.st.find(s=>s[0]==='IJmuiden'&&s[3]!=null);
   if(lv.status==='fulfilled'&&lv.value.pier?.length){const L=lv.value,last=new Date(L.pier[L.pier.length-1][0]).getTime();
     X.pier=L.pier.filter(p=>new Date(p[0]).getTime()>=last-6*3600e3&&p[1]!=null).map(p=>[hm(p[0]),+(p[1]*KN).toFixed(1),p[2]==null?null:+(p[2]*KN).toFixed(1),p[3]==null?null:Math.round(p[3])]);
     X.pierTime=L.pier[L.pier.length-1][0];X.waves=(L.waves||[]).map(w=>[hm(w[0]),w[1]]);X.tm=L.tm?L.tm[1]:null;X.wdir=L.wdir?L.wdir[1]:null}
-  else{const ij=X.st.find(s=>s[0]==='IJmuiden'&&s[3]!=null);X.err.push('Rijkswaterstaat');
+  else{X.err.push('Rijkswaterstaat');
     X.pier=ij?[[hm(ij[9]),ij[3],ij[4],ij[5]]]:[['–',0,0,0]];X.pierTime=ij?ij[9]:null;X.waves=[];X.tm=null;X.wdir=null;X.pierFallback=1}
+  if(!X.pierFallback&&ij&&Date.now()-new Date(X.pierTime)>60*60e3&&new Date(ij[9])>new Date(X.pierTime)){
+    X.pierLast=X.pier[X.pier.length-1][0];X.now=[hm(ij[9]),ij[3],ij[4],ij[5]];X.pierTime=ij[9];X.pierFallback=1}
   X.water=lv.status==='fulfilled'?(lv.value.water||{}):{};
   // modellen per spot
   const t0=localHour(new Date());
@@ -476,7 +479,7 @@ function stext(sp,s,kn,d){
 
 // ---- live ----
 let P,PL,W,ST,schiphol;
-function derive(){P=D.pier;PL=P[P.length-1];W=D.waves.length?D.waves[D.waves.length-1]:null;ST=D.st.filter(s=>s[3]!=null);schiphol=ST.find(s=>s[0]==='Schiphol');kData()}
+function derive(){P=D.pier;PL=D.now||P[P.length-1];W=D.waves.length?D.waves[D.waves.length-1]:null;ST=D.st.filter(s=>s[3]!=null);schiphol=ST.find(s=>s[0]==='Schiphol');kData()}
 const near=(la,lo)=>ST.length?ST.map(s=>[s,Math.hypot(s[1]-la,(s[2]-lo)*0.61)]).sort((a,b)=>a[1]-b[1])[0][0]:['–',0,0,null,null,null];
 function live(sp){
   if(sp.live==='pier')return{kn:PL[1],gu:PL[2],d:PL[3],src:(D.pierFallback?'KNMI IJmuiden · ':'IJmuiden Havenhoofd Zuid · ')+PL[0]};
@@ -605,12 +608,13 @@ const arrowSvg=(d,sz,col)=>`<svg width="${sz}" height="${sz}" viewBox="-10 -10 2
 // ---- NU ----
 function renderNu(){
   const ptm=D.pierTime?new Date(D.pierTime):null,age=ptm?Math.round((Date.now()-ptm)/60000):null;
-  $('upd').innerHTML=`Gemeten ${esc(PL[0])}${age!=null&&age>40?` <span style="color:var(--ok)">(${age>=120?Math.round(age/60)+' uur':age+' min'} oud)</span>`:''}<br>${ptm?ptm.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'}):''}`;
+  $('upd').innerHTML=`${D.pierFallback&&D.pierTime?'KNMI IJmuiden, gemeten':'Gemeten'} ${esc(PL[0])}${age!=null&&age>40?` <span style="color:var(--ok)">(${age>=120?Math.round(age/60)+' uur':age+' min'} oud)</span>`:''}<br>${ptm?ptm.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'}):''}`;
   $('kn').innerHTML=Math.round(PL[1])+'<small>kn</small>';
   $('gu').textContent=PL[2]==null?'–':Math.round(PL[2])+' kn';
   $('dr').innerHTML=PL[3]==null?'–':dname(PL[3])+'<small>'+PL[3]+'°</small>';
   $('wv').textContent=W?(W[1]/100).toFixed(1)+' m':'–';
   {const sp=SP.ijmuiden,s=status(sp,PL[1],PL[3]);$('pchips').innerHTML=`<span class="chip c-${s}">${stext(sp,s,PL[1],PL[3])}</span>`+(PL[3]!=null&&s!=='no'&&s!=='low'?`<span class="small" style="color:#e2ecf8">${sp.launch(PL[3])}</span>`:'')}
+  $('pnote').textContent=D.pierLast?`pier tot ${D.pierLast}, daarna nog geen meting binnen`:'wind en stoten in knopen, laatste 6 uur';
   // spotkaart pier
   $('pmap').innerHTML=spotMap(SP.ijmuiden,{kn:PL[1],d:PL[3]});
   // grafiek

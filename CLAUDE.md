@@ -19,7 +19,7 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 
 ## Meldingen (`alerts.py`)
 
-- Draait elk kwartier in `.github/workflows/data.yml`, na `fetch_data.py`. Onderwerp in `melding.json` (een GitHub-secret `NTFY_TOPIC` gaat voor). `alerts.json` op de branch `data` onthoudt wat verstuurd is.
+- Draait elke ronde (ongeveer elke 10 minuten, zie "Verse metingen") in `.github/workflows/data.yml`, na `fetch_data.py`. Onderwerp in `melding.json` (een GitHub-secret `NTFY_TOPIC` gaat voor). `alerts.json` op de branch `data` onthoudt wat verstuurd is.
 - Alleen "Mijn spots". De alertregels staan als kopie in `SPOTS` in `alerts.py`: pas ze altijd samen met `SPOTS` in index.html aan.
 - Melding waard: top, of onshore oké (pier, boven 18 kn). Niet bij onshore 16–18 kn, richting niet ideaal, offshore of pro's only.
 - Avond: om 18:00 (ntfy `delay`, tot 1,5 uur vooraf ingepland, tot 21:00 alsnog) de verwachting voor morgen: mediaan van de zes modellen, langste blok van minstens 2 goede uren bij daglicht, met "x van 6 modellen eens".
@@ -32,6 +32,11 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - Open-Meteo `forecast_days=7`, de app gebruikt 160 uur vanaf nu. Bij elke spot de kaart "Vijf dagen": per dag de hardste wind (midden van de modellen), stoten, richting, weer rond 13 uur, label volgens de alertregels en de goede uren. Tik op een dag: de uurtabel springt naar die dag.
 - Na ongeveer twee dagen rekenen alleen ECMWF, GFS en UKMO mee; die dagen zijn omrand en de uitleg zegt "minder zeker".
 - Sinds 20 dec (wens gebruiker: "ziet er heel mooi uit") staan dezelfde vijf dagvakken ook op de kaarten van Mijn spots (Nu en Spots), in plaats van de uurstrook. Tik op een dag: de spot opent bij de uren van die dag.
+
+## Verse metingen (sinds 21 dec, klacht gebruiker: meting 7 uur oud)
+
+- Het GitHub-schema sloeg uren over. Daarom start elke ronde van `data.yml` na 10 minuten zelf de volgende (taak `volgende`); het schema is alleen reserve.
+- Is de piermeting in de app ouder dan 60 minuten, dan toont de app de wind van KNMI IJmuiden (Buienradar, rechtstreeks), met die naam erbij. Rijkswaterstaat loopt zelf 20 tot 30 minuten achter.
 
 ## Watertemperatuur (sinds 19 dec, wens gebruiker)
 

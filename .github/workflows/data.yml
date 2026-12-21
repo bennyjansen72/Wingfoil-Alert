@@ -1,6 +1,8 @@
 name: Metingen en windkaart
 
-# Haalt elk kwartier de metingen van Rijkswaterstaat op (pier IJmuiden, golfboeien) en
+# Elke ronde start na 10 minuten zelf de volgende (taak "volgende"); het schema hieronder brengt de
+# ketting weer op gang als die ooit breekt. Stoppen: Actions, deze workflow, "Disable workflow".
+# Haalt elke ronde de metingen van Rijkswaterstaat op (pier IJmuiden, golfboeien) en
 # hoogstens elke 3 uur het windraster voor de kaart, en verstuurt de pushmeldingen (alerts.py).
 # Alles komt op de aparte branch "data",
 # die altijd maar één commit heeft, zodat main schoon blijft.
@@ -8,7 +10,7 @@ name: Metingen en windkaart
 
 on:
   schedule:
-    - cron: "4,19,34,49 * * * *"   # elk kwartier; GitHub slaat geplande runs soms over
+    - cron: "4,19,34,49 * * * *"   # reserve: GitHub slaat geplande runs vaak over (21 dec: 9 uur lang)
   workflow_dispatch:         # handmatig starten via het tabblad Actions
     inputs:
       test:
@@ -18,13 +20,13 @@ on:
 
 permissions:
   contents: write
-
-concurrency:
-  group: data
-  cancel-in-progress: false
+  actions: write   # nodig om de volgende ronde te starten
 
 jobs:
   fetch:
+    concurrency:
+      group: data
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -57,3 +59,24 @@ jobs:
           [ -f alerts.json ] && git add alerts.json || true
           git commit -q -m "Metingen en windkaart"
           git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+
+  volgende:
+    needs: fetch
+    # ook na een mislukte ronde; niet na een testmelding of vanaf een andere branch
+    if: ${{ !cancelled() && !inputs.test && github.ref == 'refs/heads/main' }}
+    concurrency:   # hoogstens één wachtende ronde: een nieuwere vervangt de oude
+      group: volgende
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Tien minuten wachten en de volgende ronde starten
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sleep 600
+          for i in 1 2 3 4 5; do
+            gh workflow run data.yml -R "$GITHUB_REPOSITORY" --ref main && exit 0
+            sleep 30
+          done
+          exit 1
