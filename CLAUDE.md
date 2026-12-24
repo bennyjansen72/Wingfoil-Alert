@@ -36,7 +36,8 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 
 ## Gemeten luchttemperatuur (sinds 24 dec, wens gebruiker: "meteen zichtbaar" op de hoofdpagina)
 
-- Nu-pagina, naast het grote windgetal: `airTemp()` neemt het dichtstbijzijnde KNMI-station (Buienradar) dat temperatuur meet, met naam en tijd erbij. Bewust klein, zonder vak of icoon (gebruiker: "iets subtieler"). KNMI IJmuiden meet geen temperatuur, dus meestal Wijk aan Zee. "Weer aan de kust" gebruikt dezelfde meting (was Schiphol).
+- Openingsscherm (wens gebruiker: "alle relevante info meteen zien"): groot windgetal met rechts ernaast het label en opstapadvies, daaronder stoten, richting en temperatuur, dan een balk met golfboei en zeewater. Compact houden: de rider moet zichtbaar blijven. Geen losse golfboeikaart meer.
+- Temperatuurvak: `airTemp()` neemt het dichtstbijzijnde KNMI-station (Buienradar) dat temperatuur meet, zonder het woord "lucht" (wens gebruiker); station en tijd staan bij "Weer aan de kust". KNMI IJmuiden meet geen temperatuur, dus meestal Wijk aan Zee. "Weer aan de kust" gebruikt dezelfde meting (was Schiphol).
 
 ## Verse metingen (sinds 21 dec, klacht gebruiker: meting 7 uur oud)
 
@@ -47,7 +48,7 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 
 - `fetch_data.py` haalt elk kwartier de laatste watertemperatuur (Rijkswaterstaat `OphalenLaatsteWaarnemingen`, grootheid T, compartiment OW) op en zet die als `water` in live.json: `{code: [tijdstip, graden]}`.
 - Per spot het dichtstbijzijnde meetpunt (`WT` in index.html, codes ook in `WATER` in fetch_data.py): pier en IJmuiden `ijmuiden.buitenhaven` (1 km), Mooie Nel `spaarndam.zijkanaalc` (2 km), IJburg `amsterdam.schellingwouderbrug` (3 km), Muiderzand `diemen.muidenbrug` (8 km, Amsterdam-Rijnkanaal), Lelystad `markermeer.midden` (13 km). Uitgeestermeer en Amstelmeer: geen meetpunt in de buurt, dat staat er ook.
-- Nu-pagina: "zeewater" in de kaart van de golfboei. Spotpagina: regel onder het opstapadvies met meetpunt, afstand en tijd. Metingen ouder dan 48 uur worden niet getoond.
+- Nu-pagina: "zeewater" in de golfboeibalk op het openingsscherm. Spotpagina: regel onder het opstapadvies met meetpunt, afstand en tijd. Metingen ouder dan 48 uur worden niet getoond.
 
 ## Uurtabel
 
