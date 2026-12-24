@@ -80,10 +80,12 @@ button{font:inherit;color:inherit}
 .d5 .dn{font-size:13px;font-weight:700;text-transform:capitalize;white-space:nowrap}
 .d5 .kn{font-size:21px;font-weight:800;line-height:1;padding:5px 0;border-radius:9px;width:84%}
 .d5 .gu,.d5 .hr{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.d5 .tp{font-size:17px;font-weight:800;line-height:1;white-space:nowrap}
+.d5 .tp small{font-size:12px;font-weight:600;color:var(--mute);margin-left:4px}
 .d5 .dir{display:flex;align-items:center;gap:2px;font-size:12px;font-weight:600}
 .d5 .chip{font-size:11.5px;padding:3px 7px;white-space:nowrap}
 .d5.unc{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-@media(min-width:700px){.d5{padding:14px 6px 12px;gap:7px}.d5 .dn{font-size:15px}.d5 .kn{font-size:28px;width:70%}.d5 .gu,.d5 .hr,.d5 .dir{font-size:13px}.d5 .chip{font-size:13px}}
+@media(min-width:700px){.d5{padding:14px 6px 12px;gap:7px}.d5 .dn{font-size:15px}.d5 .kn{font-size:28px;width:70%}.d5 .tp{font-size:21px}.d5 .tp small{font-size:14px}.d5 .gu,.d5 .hr,.d5 .dir{font-size:13px}.d5 .chip{font-size:13px}}
 .smz{position:absolute;right:8px;bottom:28px;display:flex;flex-direction:column;gap:6px}
 .smz button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(7,20,37,.85);color:#f3f7fc;font:700 24px/1 inherit;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:0 0 2px}
 .smz button:disabled{opacity:.35;cursor:default}
@@ -535,9 +537,11 @@ function days5(sp,hrs,inCard){
     const nm=Math.max(...d.h.map(h=>h.ks.filter(v=>v!=null).length));if(nm<=3)few=1;
     const mid=d.h.reduce((a,b)=>Math.abs(b.t.getHours()-13)<Math.abs(a.t.getHours()-13)?b:a);
     const dn=d.k===today?'Vandaag':d.k===tom?'Morgen':d.t.toLocaleDateString('nl-NL',{weekday:'short'})+' '+d.t.getDate();
+    // temperatuur bij daglicht: hoogste groot, laagste klein erachter
+    const tv=d.h.map(h=>h.wx[0]).filter(v=>v!=null),hi=tv.length?Math.round(Math.max(...tv)):null,lo=tv.length?Math.round(Math.min(...tv)):null;
     const tag=inCard?'span':'button';
-    return`<${tag}${inCard?'':' type="button"'} class="d5${nm<=3?' unc':''}" data-day="${d.k}" aria-label="${dn}: tot ${kn} knopen, ${LBL[best]}. Toon de uren."><span class="dn">${dn}</span>${wxIcon(wxKind(mid.wx[2]),24)}<span class="kn" style="${wcs(kn)}">${kn}</span><span class="gu">stoten ${gu??'–'}</span><span class="dir">${arrowSvg(hm.d,16,'#f3f7fc')}${dname(hm.d)}</span><span class="chip c-${best}">${SHORT[best]}</span><span class="hr">${run?hh(run.a.t)+'–'+String(run.b.t.getHours()+1).padStart(2,'0')+' uur':'&nbsp;'}</span></${tag}>`}).join('');
-  return{html,note:(days.length?'Groot getal: de hardste wind van de dag, kleur en label volgens jouw alert. Tik op een dag voor de uren.':'Verwachting niet beschikbaar.')+(few?' Na twee dagen rekenen alleen ECMWF, GFS en UKMO nog mee (omrande dagen): de fijnmazige modellen kijken niet zo ver vooruit, dus minder zeker.':'')};
+    return`<${tag}${inCard?'':' type="button"'} class="d5${nm<=3?' unc':''}" data-day="${d.k}" aria-label="${dn}: tot ${kn} knopen, ${LBL[best]}${hi==null?'':`, ${lo===hi?'':lo+' tot '}${hi} graden`}. Toon de uren."><span class="dn">${dn}</span>${wxIcon(wxKind(mid.wx[2]),24)}<span class="tp">${hi==null?'–':hi+'°'}${hi==null||lo===hi?'':`<small>${lo}°</small>`}</span><span class="kn" style="${wcs(kn)}">${kn}</span><span class="gu">stoten ${gu??'–'}</span><span class="dir">${arrowSvg(hm.d,16,'#f3f7fc')}${dname(hm.d)}</span><span class="chip c-${best}">${SHORT[best]}</span><span class="hr">${run?hh(run.a.t)+'–'+String(run.b.t.getHours()+1).padStart(2,'0')+' uur':'&nbsp;'}</span></${tag}>`}).join('');
+  return{html,note:(days.length?'Gekleurd vak: de hardste wind van de dag in knopen, kleur en label volgens jouw alert. Temperatuur: de hoogste overdag, met klein erachter de laagste. Tik op een dag voor de uren.':'Verwachting niet beschikbaar.')+(few?' Na twee dagen rekenen alleen ECMWF, GFS en UKMO nog mee (omrande dagen): de fijnmazige modellen kijken niet zo ver vooruit, dus minder zeker.':'')};
 }
 function jumpDay(k){const th=document.querySelector(`#mtable th.day[data-day="${k}"]`),mt=document.querySelector('#v-spot .mt');
   if(th&&mt){const rn=mt.querySelector('th.rn');mt.scrollTo({left:th.offsetLeft-(rn?rn.offsetWidth:0),behavior:'smooth'})}
@@ -652,7 +656,7 @@ function spotCard(sp){
   const L=live(sp),s=status(sp,L.kn,L.d),hrs=fc(sp.id);
   return`<a class="spot" href="#spot-${sp.id}"><div class="between"><div><h3>${sp.name}</h3><div class="mute tiny">${sp.area}</div></div><span class="chip c-${s}">${stext(sp,s,L.kn,L.d)}</span></div>
   <div class="row" style="margin-top:12px;gap:12px"><div class="live">${Math.round(L.kn)}<small> kn</small></div><div class="small">stoten ${L.gu==null?'–':Math.round(L.gu)} · ${dname(L.d)}<div class="mute tiny">${esc(L.src)}</div></div></div>
-  ${(()=>{const D5=days5(sp,hrs,1);return D5.html?`<div class="cap">Komende dagen: hardste wind per dag in knopen</div><div class="days5">${D5.html}</div>`:''})()}<div class="best small">${bestWindow(sp,hrs)}</div></a>`;
+  ${(()=>{const D5=days5(sp,hrs,1);return D5.html?`<div class="cap">Komende dagen: temperatuur overdag (hoogste, laagste) en hardste wind in knopen</div><div class="days5">${D5.html}</div>`:''})()}<div class="best small">${bestWindow(sp,hrs)}</div></a>`;
 }
 
 // ---- SPOTS ----
