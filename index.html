@@ -59,6 +59,11 @@ button{font:inherit;color:inherit}
 .place::before{content:"";width:26px;height:3px;border-radius:2px;background:var(--acc)}
 .big{font-size:clamp(104px,28vw,168px);font-weight:800;line-height:.86;letter-spacing:-.05em;margin:4px 0 0 -3px;text-shadow:0 2px 24px rgba(0,0,0,.35)}
 .big small{font-size:24px;font-weight:600;letter-spacing:0;color:#e2ecf8;margin-left:6px}
+.bigrow{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px 14px}
+.air{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.air[hidden]{display:none}
+@media(max-width:389px){.air svg{display:none}}
+.air b small{margin-left:2px}
 #pchips{flex-direction:column;align-items:flex-start;gap:8px}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 14px}
 .fact{background:rgba(7,20,37,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px;padding:10px 12px}
@@ -243,7 +248,7 @@ nav.tabs svg{width:24px;height:24px}
       <div class="top"><div class="brand">Wing<span>foil</span> Alert</div><div class="upd" id="upd">Laden…</div></div>
       <div class="hdata">
         <div class="place">IJmuiden Havenhoofd Zuid</div>
-        <div class="big" id="kn">–<small>kn</small></div>
+        <div class="bigrow"><div class="big" id="kn">–<small>kn</small></div><div class="fact air" id="air" hidden></div></div>
         <div class="facts">
           <div class="fact"><span>Stoten</span><b id="gu">–</b></div>
           <div class="fact"><span>Richting</span><b id="dr">–</b></div>
@@ -483,6 +488,8 @@ function stext(sp,s,kn,d){
 let P,PL,W,ST,schiphol;
 function derive(){P=D.pier;PL=D.now||P[P.length-1];W=D.waves.length?D.waves[D.waves.length-1]:null;ST=D.st.filter(s=>s[3]!=null);schiphol=ST.find(s=>s[0]==='Schiphol');kData()}
 const near=(la,lo)=>ST.length?ST.map(s=>[s,Math.hypot(s[1]-la,(s[2]-lo)*0.61)]).sort((a,b)=>a[1]-b[1])[0][0]:['–',0,0,null,null,null];
+// gemeten luchttemperatuur bij de pier: dichtstbijzijnde KNMI-station dat hem meet (KNMI IJmuiden meet geen temperatuur, dus meestal Wijk aan Zee)
+function airTemp(){const[la,lo]=LL.ijmuiden,q=s=>(s[1]-la)**2+((s[2]-lo)*.61)**2,s=D.st.filter(s=>s[7]!=null).sort((a,b)=>q(a)-q(b))[0];return s?{v:s[7],name:s[0],at:s[9]?hm(s[9]):''}:null}
 function live(sp){
   if(sp.live==='pier')return{kn:PL[1],gu:PL[2],d:PL[3],src:(D.pierFallback?'KNMI IJmuiden · ':'IJmuiden Havenhoofd Zuid · ')+PL[0]};
   if(sp.live==='mn'){const s=schiphol||near(...LL.mooienel);return{kn:s[3],gu:s[4],d:s[5],src:'KNMI '+s[0]+(s[9]?' · '+hm(s[9]):'')}}
@@ -618,6 +625,8 @@ function renderNu(){
   $('dr').innerHTML=PL[3]==null?'–':dname(PL[3])+'<small>'+PL[3]+'°</small>';
   $('wv').textContent=W?(W[1]/100).toFixed(1)+' m':'–';
   {const sp=SP.ijmuiden,s=status(sp,PL[1],PL[3]);$('pchips').innerHTML=`<span class="chip c-${s}">${stext(sp,s,PL[1],PL[3])}</span>`+(PL[3]!=null&&s!=='no'&&s!=='low'?`<span class="small" style="color:#e2ecf8">${sp.launch(PL[3])}</span>`:'')}
+  const air=airTemp(),ws=['Wijk aan Zee','IJmuiden'].map(n=>D.st.find(s=>s[0]===n)?.[6]).find(Boolean)||'';
+  $('air').hidden=!air;if(air)$('air').innerHTML=wxIcon(ws,34)+`<div><span>Lucht</span><b>${air.v.toFixed(1)}<small>°C</small></b><span>${esc(air.name)}${air.at?' '+air.at:''}</span></div>`;
   $('pnote').textContent=D.pierLast?`pier tot ${D.pierLast}, daarna nog geen meting binnen`:'wind en stoten in knopen, laatste 6 uur';
   // spotkaart pier
   $('pmap').innerHTML=spotMap(SP.ijmuiden,{kn:PL[1],d:PL[3]});
@@ -638,7 +647,7 @@ function renderNu(){
   {const w=wtemp('ijmuiden');if(w&&w.v!=null)$('wbox').insertAdjacentHTML('beforeend',`<div><div class="num">${w.v.toFixed(1)}<small>°C</small></div><div class="mute tiny">zeewater</div></div>`)}
   const ij=D.st.find(s=>s[0]==='IJmuiden')||[],sch=schiphol||[],wz=D.st.find(s=>s[0]==='Wijk aan Zee')||[];
   const rain=wz[8]??sch[8];
-  $('wxbox').innerHTML=`<div class="row" style="gap:14px">${wxIcon(esc(wz[6]||ij[6]||''),44)}<div class="num">${esc(sch[7]??'–')}<small>°C</small></div></div><div style="margin-top:8px">${esc(wz[6]||ij[6]||'')}${rain?`, ${esc(rain)} mm/u`:''}</div><div class="mute tiny" style="margin-top:4px">${esc(D.report)}</div>`;
+  $('wxbox').innerHTML=`<div class="row" style="gap:14px">${wxIcon(esc(wz[6]||ij[6]||''),44)}<div class="num">${air?air.v.toFixed(1):'–'}<small>°C</small></div></div><div style="margin-top:8px">${esc(wz[6]||ij[6]||'')}${rain?`, ${esc(rain)} mm/u`:''}</div>${air?`<div class="mute tiny" style="margin-top:4px">Temperatuur gemeten door KNMI ${esc(air.name)}${air.at?' · '+air.at:''}</div>`:''}<div class="mute tiny" style="margin-top:4px">${esc(D.report)}</div>`;
   $('myspots').innerHTML=SPOTS.filter(s=>s.own).map(spotCard).join('');
   $('srcnote').innerHTML=(D.err.length?`<span style="color:var(--ok)">Niet bereikbaar: ${D.err.join(', ')}. </span>`:'')+'Bronnen: Rijkswaterstaat (pier, golfboei en watertemperatuur), <a href="https://www.buienradar.nl">Buienradar</a> (KNMI-stations), <a href="https://open-meteo.com/">Open-Meteo</a> (modellen). Ververst bij openen en elke 10 minuten.';
 }

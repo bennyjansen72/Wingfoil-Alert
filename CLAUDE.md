@@ -34,6 +34,10 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - Sinds 20 dec (wens gebruiker: "ziet er heel mooi uit") staan dezelfde vijf dagvakken ook op de kaarten van Mijn spots (Nu en Spots), in plaats van de uurstrook. Tik op een dag: de spot opent bij de uren van die dag.
 - Sinds 24 dec (wens gebruiker: "ook heel belangrijk") staat in elk dagvak de temperatuur: hoogste bij daglicht groot, laagste klein erachter (`temperature_2m`, `knmi_seamless`). Vandaag telt alleen de rest van de dag.
 
+## Gemeten luchttemperatuur (sinds 24 dec, wens gebruiker: "meteen zichtbaar" op de hoofdpagina)
+
+- Nu-pagina, naast het grote windgetal: `airTemp()` neemt het dichtstbijzijnde KNMI-station (Buienradar) dat temperatuur meet, met naam en tijd erbij. KNMI IJmuiden meet geen temperatuur, dus meestal Wijk aan Zee. "Weer aan de kust" gebruikt dezelfde meting (was Schiphol).
+
 ## Verse metingen (sinds 21 dec, klacht gebruiker: meting 7 uur oud)
 
 - Het GitHub-schema sloeg uren over. Daarom start elke ronde van `data.yml` na 10 minuten zelf de volgende (taak `volgende`); het schema is alleen reserve.
