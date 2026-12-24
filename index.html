@@ -107,6 +107,9 @@ button{font:inherit;color:inherit}
 /* charts */
 svg text{font-family:var(--f);font-size:12px;fill:var(--mute)}
 .chart{width:100%;display:block}
+#pchart{touch-action:pan-y;cursor:crosshair}
+.pread{min-height:20px;font-size:13px;line-height:20px;color:var(--mute);margin-bottom:4px}.pread b{color:var(--ink)}
+.legend svg{display:inline-block;margin-right:6px;vertical-align:1px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
 .num{font-size:40px;font-weight:800;line-height:1}
 .num small{font-size:16px;font-weight:600;color:var(--mute);margin-left:3px}
@@ -263,10 +266,11 @@ nav.tabs svg{width:24px;height:24px}
 
   <div class="wrap">
     <div class="card" style="margin-top:4px">
-      <div class="between"><h3>Pier vandaag</h3><span class="mute tiny" id="pnote">wind en stoten in knopen, laatste 6 uur</span></div>
+      <div class="between"><h3>Pier vandaag</h3><span class="mute tiny" id="pnote">links gemeten, rechts verwacht</span></div>
       <div class="pgrid" style="margin-top:8px">
         <div><div id="pmap"></div><div class="legend smleg"><span><i style="background:var(--top)"></i>top</span><span><i style="background:var(--ok)"></i>oké</span><span><i style="background:var(--no)"></i>offshore, no go</span><span><i style="background:var(--acc)"></i>opstapplek (groen: nu goed)</span><span>pijl: wind nu</span></div></div>
-        <svg class="chart" id="pchart" height="200"></svg>
+        <div><div class="pread" id="pread" aria-live="polite"></div><svg class="chart" id="pchart" height="230" role="img" aria-label="Wind bij de pier: links gemeten, rechts de verwachting voor de rest van vandaag"></svg>
+          <div class="legend smleg"><span><svg width="22" height="8" aria-hidden="true"><path d="M1 4H21" stroke="#f3f7fc" stroke-width="3"/></svg>wind</span><span><svg width="22" height="8" aria-hidden="true"><path d="M1 4H21" stroke="#6cc5ff" stroke-width="2"/></svg>stoten</span><span>pijltjes: richting</span><span>gestippeld: verwacht, midden van de modellen</span></div></div>
       </div>
     </div>
     <div class="tiles">
@@ -405,12 +409,12 @@ async function loadAll(){
   // pier en golven; valt de pier weg of loopt hij meer dan een uur achter, dan de wind van KNMI IJmuiden (rechtstreeks)
   const ij=X.st.find(s=>s[0]==='IJmuiden'&&s[3]!=null);
   if(lv.status==='fulfilled'&&lv.value.pier?.length){const L=lv.value,last=new Date(L.pier[L.pier.length-1][0]).getTime();
-    X.pier=L.pier.filter(p=>new Date(p[0]).getTime()>=last-6*3600e3&&p[1]!=null).map(p=>[hm(p[0]),+(p[1]*KN).toFixed(1),p[2]==null?null:+(p[2]*KN).toFixed(1),p[3]==null?null:Math.round(p[3])]);
+    X.pier=L.pier.filter(p=>new Date(p[0]).getTime()>=last-24*3600e3&&p[1]!=null).map(p=>[hm(p[0]),+(p[1]*KN).toFixed(1),p[2]==null?null:+(p[2]*KN).toFixed(1),p[3]==null?null:Math.round(p[3]),new Date(p[0]).getTime()]);
     X.pierTime=L.pier[L.pier.length-1][0];X.waves=(L.waves||[]).map(w=>[hm(w[0]),w[1]]);X.tm=L.tm?L.tm[1]:null;X.wdir=L.wdir?L.wdir[1]:null}
   else{X.err.push('Rijkswaterstaat');
-    X.pier=ij?[[hm(ij[9]),ij[3],ij[4],ij[5]]]:[['–',0,0,0]];X.pierTime=ij?ij[9]:null;X.waves=[];X.tm=null;X.wdir=null;X.pierFallback=1}
+    X.pier=ij?[[hm(ij[9]),ij[3],ij[4],ij[5],new Date(ij[9]).getTime()]]:[['–',0,0,0]];X.pierTime=ij?ij[9]:null;X.waves=[];X.tm=null;X.wdir=null;X.pierFallback=1}
   if(!X.pierFallback&&ij&&Date.now()-new Date(X.pierTime)>60*60e3&&new Date(ij[9])>new Date(X.pierTime)){
-    X.pierLast=X.pier[X.pier.length-1][0];X.now=[hm(ij[9]),ij[3],ij[4],ij[5]];X.pierTime=ij[9];X.pierFallback=1}
+    X.pierLast=X.pier[X.pier.length-1][0];X.now=[hm(ij[9]),ij[3],ij[4],ij[5],new Date(ij[9]).getTime()];X.pierTime=ij[9];X.pierFallback=1}
   X.water=lv.status==='fulfilled'?(lv.value.water||{}):{};
   // modellen per spot
   const t0=localHour(new Date());
@@ -617,6 +621,54 @@ addEventListener('click',e=>{const b=e.target.closest('.smz button');if(!b||b.di
   img.src=`spots/${sp.id}${lv?'-'+lv:''}.jpg`});
 const arrowSvg=(d,sz,col)=>`<svg width="${sz}" height="${sz}" viewBox="-10 -10 20 20" aria-hidden="true" style="display:block;margin:auto"><path d="M0 8L5 -6L0 -3L-5 -6Z" fill="${col}" transform="rotate(${Math.round(d??0)})"/></svg>`;
 
+// ---- grafiek pier ----
+// "Nu" staat precies in het midden: links de metingen, rechts de verwachting (midden van de modellen) tot
+// middernacht. Links en rechts dezelfde tijdschaal, minstens 6 en hooguit 18 uur per kant.
+function pierChart(){
+  const svg=$('pchart'),read=$('pread'),H=3600e3,HINT='Tik op de grafiek voor de wind op dat moment';
+  const now=Date.now(),mid=new Date(now);mid.setHours(24,0,0,0);
+  const N=Math.min(18,Math.max(6,(mid-now)/H))*H,a=now-N,b=now+N;
+  // [tijd, wind, stoten, richting]
+  const M=P.filter(p=>p[4]>=a&&p[4]<=now).map(p=>[p[4],p[1],p[2],p[3]]);
+  const dot=D.now&&D.now[4]>=a?[D.now[4],D.now[1],D.now[2],D.now[3]]:null;  // pier loopt achter: losse meting van KNMI IJmuiden
+  const hrs=fc('ijmuiden').filter(h=>h.k!=null).map(h=>[h.t.getTime(),h.k,h.g,h.d]);
+  const at=t=>{const i=hrs.findIndex(h=>h[0]>=t);if(i<0)return null;if(hrs[i][0]===t)return hrs[i];if(!i)return null;
+    const p=hrs[i-1],q=hrs[i],f=(t-p[0])/(q[0]-p[0]),l=k=>p[k]==null||q[k]==null?null:p[k]+(q[k]-p[k])*f;return[t,l(1),l(2),f<.5?p[3]:q[3]]};
+  // de verwachting begint waar de metingen ophouden (Rijkswaterstaat loopt 20 tot 30 minuten achter)
+  const lastM=Math.max(M.length?M[M.length-1][0]:0,dot?dot[0]:0);
+  const from=hrs.length?Math.max(hrs[0][0],lastM):b,F=[at(from),...hrs.filter(h=>h[0]>from&&h[0]<b),at(b)].filter(Boolean);
+  let sel=null;
+  const draw=()=>{
+    const w=svg.clientWidth||600,h=230,pl=28,pr=10,pt=30,pb=24,all=[...M,...F,...(dot?[dot]:[])];
+    svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    if(!all.length){svg.innerHTML='';read.textContent='Geen metingen en verwachting beschikbaar';return}
+    const mx=Math.max(32,...all.map(p=>p[2]??p[1]))+4,x=t=>pl+(t-a)/(b-a)*(w-pl-pr),y=v=>pt+(h-pt-pb)*(1-v/mx),xn=x(now);
+    // een ontbrekende stoot of een gat van meer dan 40 minuten in de metingen breekt de lijn
+    const segs=(A,k,gap)=>{const o=[];let c=null,pt0=0;A.forEach(p=>{if(p[k]==null){c=null;return}if(!c||p[0]-pt0>gap)o.push(c=[]);c.push(x(p[0]).toFixed(1)+' '+y(p[k]).toFixed(1));pt0=p[0]});return o.map(c=>'M'+c.join('L')+(c.length<2?'h.01':'')).join('')};
+    const line=(A,k,col,sw,dash,gap)=>`<path d="${segs(A,k,gap)}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:' stroke-linecap="round"'}/>`;
+    let g=`<rect x="${pl}" y="${y(28)}" width="${w-pl-pr}" height="${y(16)-y(28)}" fill="#22e07a" opacity=".08"/><rect x="${xn}" y="${pt}" width="${w-pr-xn}" height="${h-pt-pb}" fill="#6cc5ff" opacity=".07"/>`;
+    [0,10,16,20,28].forEach(v=>{const l=v===16||v===28;g+=`<line x1="${pl}" x2="${w-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${l?'#22e07a':'#2a4567'}" stroke-opacity="${l?.5:1}" stroke-dasharray="${l?'4 4':''}"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`});
+    g+=line(M,2,'#6cc5ff',2,'',40*6e4)+line(F,2,'#6cc5ff',2,'2 4',2*H)+line(M,1,'#f3f7fc',3,'',40*6e4)+line(F,1,'#f3f7fc',3,'7 5',2*H);
+    if(dot)g+=`<circle cx="${x(dot[0])}" cy="${y(dot[1])}" r="4.5" fill="#f3f7fc"/>`;
+    // nu, en de koppen boven beide helften
+    g+=`<line x1="${xn}" x2="${xn}" y1="${pt-4}" y2="${h-pb}" stroke="#f3f7fc" stroke-width="1.5"/><text x="${xn}" y="${h-6}" text-anchor="middle" style="fill:#f3f7fc;font-weight:700">nu</text><text x="${(pl+xn)/2}" y="14" text-anchor="middle" style="fill:#f3f7fc;font-weight:700">Gemeten</text><text x="${(xn+w-pr)/2}" y="14" text-anchor="middle" style="fill:#f3f7fc;font-weight:700">Verwacht</text>`;
+    // hele uren onder de as
+    const pxh=(w-pl-pr)*H/(b-a),step=[1,2,3,4,6].find(n=>n*pxh>=44)||6,t=new Date(a);t.setMinutes(0,0,0);
+    for(;t<=b;t.setHours(t.getHours()+1)){const X=x(t.getTime());if(t<a||t.getHours()%step||Math.abs(X-xn)<32)continue;const e=X>w-pr-16;if(!e&&b-t>=step*H&&X>w-pr-56)continue;g+=`<text x="${e?w-pr:Math.max(X,pl+14)}" y="${h-6}" text-anchor="${e?'end':'middle'}">${hh(t)}:00</text>`}
+    // windrichting, ongeveer elke 28 pixels
+    const near2=(A,t,m)=>A.reduce((r,p)=>Math.abs(p[0]-t)<=m&&(!r||Math.abs(p[0]-t)<Math.abs(r[0]-t))?p:r,null),n=Math.max(2,Math.floor((w-pl-pr)/28)),dt=(b-a)/n;
+    for(let i=0;i<n;i++){const tt=a+(i+.5)*dt,p=near2(all,tt,35*6e4);if(!p||p[3]==null||(p[0]<now)!==(tt<now)&&tt<now)continue;g+=`<g transform="translate(${x(tt)} ${Math.max(pt-2,y(p[2]??p[1])-13)})"><path d="M0 6L4 -5L0 -2L-4 -5Z" fill="#b4c4d8" transform="rotate(${Math.round(p[3])})"/></g>`}
+    if(sel!=null){const m=all.reduce((r,p)=>Math.abs(p[0]-sel)<Math.abs(r[0]-sel)?p:r),X=x(m[0]),fut=F.includes(m);
+      g+=`<line x1="${X}" x2="${X}" y1="${pt}" y2="${h-pb}" stroke="#b4c4d8"/><circle cx="${X}" cy="${y(m[1])}" r="4.5" fill="#f3f7fc" stroke="#0b1d33" stroke-width="2"/>`+(m[2]==null?'':`<circle cx="${X}" cy="${y(m[2])}" r="4.5" fill="#6cc5ff" stroke="#0b1d33" stroke-width="2"/>`);
+      read.innerHTML=`${hm(m[0])} ${fut?'verwacht':m===dot?'gemeten (KNMI IJmuiden)':'gemeten'}: <b>${Math.round(m[1])} kn</b>, stoten <b>${m[2]==null?'–':Math.round(m[2])}</b>, ${dname(m[3])}`}
+    else read.textContent=HINT;
+    svg.innerHTML=g};
+  const pick=e=>{const r=svg.getBoundingClientRect();sel=a+(e.clientX-r.left-28)/(r.width-38)*(b-a);draw()};
+  svg.onpointerdown=pick;svg.onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons)pick(e)};
+  svg.onpointerleave=e=>{if(e.pointerType==='mouse'){sel=null;draw()}};
+  if(window.roP)roP.disconnect();window.roP=new ResizeObserver(draw);roP.observe(svg);
+}
+
 // ---- NU ----
 function renderNu(){
   const ptm=D.pierTime?new Date(D.pierTime):null,age=ptm?Math.round((Date.now()-ptm)/60000):null;
@@ -627,22 +679,10 @@ function renderNu(){
   {const sp=SP.ijmuiden,s=status(sp,PL[1],PL[3]);$('pchips').innerHTML=`<span class="chip c-${s}">${stext(sp,s,PL[1],PL[3])}</span>`+(PL[3]!=null&&s!=='no'&&s!=='low'?`<span class="small" style="color:#e2ecf8">${sp.launch(PL[3])}</span>`:'')}
   const air=airTemp();
   $('air').textContent=air?air.v.toFixed(1)+'°':'–';
-  $('pnote').textContent=D.pierLast?`pier tot ${D.pierLast}, daarna nog geen meting binnen`:'wind en stoten in knopen, laatste 6 uur';
+  $('pnote').textContent=D.pierLast?`pier tot ${D.pierLast}, daarna nog geen meting binnen`:'links gemeten, rechts verwacht';
   // spotkaart pier
   $('pmap').innerHTML=spotMap(SP.ijmuiden,{kn:PL[1],d:PL[3]});
-  // grafiek
-  const svg=$('pchart');
-  const draw=()=>{const w=svg.clientWidth||600,h=200,pl=28,pr=10,pt2=12,pb=24,mx=Math.max(32,...P.map(p=>p[2]??p[1]))+2;if(P.length<2){svg.innerHTML='';return}
-    const x=i=>pl+i*(w-pl-pr)/Math.max(1,P.length-1),y=v=>pt2+(h-pt2-pb)*(1-v/mx);
-    let g=`<rect x="${pl}" y="${y(28)}" width="${w-pl-pr}" height="${y(16)-y(28)}" fill="#22e07a" opacity=".08"/>`;
-    [0,10,16,20,28].forEach(v=>g+=`<line x1="${pl}" x2="${w-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${v===16||v===28?'#22e07a':'#2a4567'}" stroke-opacity="${v===16||v===28?.5:1}" stroke-dasharray="${v===16||v===28?'4 4':''}"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`);
-    g+=`<path d="M${P.map((p,i)=>x(i)+' '+y(p[2])).join('L')}L${x(P.length-1)} ${y(0)}L${x(0)} ${y(0)}Z" fill="#6cc5ff" opacity=".14"/>`;
-    g+=`<path d="M${P.map((p,i)=>x(i)+' '+y(p[2])).join('L')}" fill="none" stroke="#6cc5ff" stroke-width="1.5" stroke-dasharray="3 3"/>`;
-    g+=`<path d="M${P.map((p,i)=>x(i)+' '+y(p[1])).join('L')}" fill="none" stroke="#f3f7fc" stroke-width="3" stroke-linejoin="round"/>`;
-    P.forEach((p,i)=>{if((i%6===0&&P.length-1-i>=5)||i===P.length-1)g+=`<text x="${x(i)}" y="${h-6}" text-anchor="${i===P.length-1?'end':'middle'}">${p[0]}</text>`;if(i%3===0)g+=`<g transform="translate(${x(i)} ${y(p[2])-14})">`+`<path d="M0 6L4 -5L0 -2L-4 -5Z" fill="#b4c4d8" transform="rotate(${p[3]})"/></g>`});
-    const L=P[P.length-1];g+=`<text x="${x(P.length-1)-4}" y="${y(L[2])-24}" text-anchor="end" style="fill:#6cc5ff">stoten</text><text x="${x(P.length-1)-4}" y="${y(L[1])+18}" text-anchor="end" style="fill:#f3f7fc">gemiddeld</text>`;
-    g+=`<text x="${pl+4}" y="${pt2+12}" style="fill:#f3f7fc">kn</text>`;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g};
-  if(window.roP)roP.disconnect();window.roP=new ResizeObserver(draw);roP.observe(svg);
+  pierChart();
   // golfboei en zeewater, in het openingsscherm
   {const w=wtemp('ijmuiden'),c=(v,u,l)=>`<div><b>${v}<small>${u}</small></b><span>${l}</span></div>`;
    $('wtit').textContent='Golfboei IJmuiden'+(W?' '+W[0]:'')+(w&&w.v!=null?' en zeewater':'');

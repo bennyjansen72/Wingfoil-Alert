@@ -73,6 +73,12 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - Onder de kaart: tijdlijn met per uur de beste status van Mijn spots (nacht donker), "Beste kans op de kaart", een kaart met de wind op de getikte plek en een uurgrafiek, en de ranglijst "Spots nu/om ...".
 - Open-Meteo geeft vanuit de Claude-omgeving vaak 429: test met nepdata (scripts in project-files `wingfoil-app/windkaart/`).
 
+## Grafiek "Pier vandaag" (sinds 24 dec, wens gebruiker: links gemeten, vanaf de helft verwacht)
+
+- `pierChart()` in index.html: "nu" staat precies in het midden. Links de metingen van de pier (doorgetrokken), rechts de verwachting voor de rest van vandaag (gestippeld, midden van de zes modellen voor IJmuiden) tot middernacht.
+- Beide helften hebben dezelfde tijdschaal: zoveel uur als er nog in de dag zit, minstens 6 en hooguit 18. Na 18:00 loopt de verwachting dus door in de nacht. Tikken toont wind, stoten en richting op dat moment.
+- Loopt de pier achter, dan staat de meting van KNMI IJmuiden als losse stip in de grafiek.
+
 ## Kleuren (wens gebruiker: duidelijk en fel)
 
 Top groen #22e07a, oké geel #ffd23f, pro's only paars #b44dff, no go/offshore rood #ff3b4e, te weinig wind zwart met witte tekst (keuze gebruiker). Windschaal lichtblauw (0) via groen (16) en geel naar oranje, rood en paars. Thema "Noordzee" (19 dec, vervangt "Texel" waar de gebruiker niet tevreden over was; vrije hand, rider moet goed zichtbaar zijn): foto van een rider met witte wing en rood board op blauwgroen water met duinen. Lichte lucht bovenin (donkere tekst in de bovenbalk), donkerblauw water onderin met donkere glazen kaarten rgba(9,27,48,.62), tekst #f3f7fc, grijs #b4c4d8, accent ijsblauw #6cc5ff. Geen rood als accent: rood betekent no go. `bg.jpg` = staande uitsnede (rider groot op de telefoon), `bg-wide.jpg` = foto rechts met links aangevulde lucht en water, zodat de data links vrij staat. Statusbalk iOS "default". Eerdere thema's: zie git-geschiedenis en scripts in project-files. Bij elk getal staat wat het is (uur, kn, stoten): de gebruiker vond dat eerst onduidelijk.
