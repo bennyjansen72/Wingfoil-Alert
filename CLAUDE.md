@@ -36,7 +36,7 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 
 ## Gemeten luchttemperatuur (sinds 24 dec, wens gebruiker: "meteen zichtbaar" op de hoofdpagina)
 
-- Nu-pagina, naast het grote windgetal: `airTemp()` neemt het dichtstbijzijnde KNMI-station (Buienradar) dat temperatuur meet, met naam en tijd erbij. KNMI IJmuiden meet geen temperatuur, dus meestal Wijk aan Zee. "Weer aan de kust" gebruikt dezelfde meting (was Schiphol).
+- Nu-pagina, naast het grote windgetal: `airTemp()` neemt het dichtstbijzijnde KNMI-station (Buienradar) dat temperatuur meet, met naam en tijd erbij. Bewust klein, zonder vak of icoon (gebruiker: "iets subtieler"). KNMI IJmuiden meet geen temperatuur, dus meestal Wijk aan Zee. "Weer aan de kust" gebruikt dezelfde meting (was Schiphol).
 
 ## Verse metingen (sinds 21 dec, klacht gebruiker: meting 7 uur oud)
 
