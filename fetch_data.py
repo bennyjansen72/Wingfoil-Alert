@@ -225,11 +225,15 @@ def accuracy(old):
     if age("made") < 24 or age("tried") < 1:
         return old
     out = {"made": old.get("made"), "tried": now.isoformat(timespec="seconds"), "days": ACC_DAYS, "spots": dict(old.get("spots") or {})}
-    f = get("https://previous-runs-api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&hourly=wind_speed_10m_previous_day1"
-            "&models=%s&wind_speed_unit=kn&timezone=UTC&past_days=%d&forecast_days=1"
-            % (",".join(str(a[2]) for a in ACC), ",".join(str(a[3]) for a in ACC), ",".join(MODELS), ACC_DAYS))
-    if not f:
-        return out
+    f = []
+    # de pier apart met het dichtstbijzijnde rasterpunt, net als de app (zie "Rasterpunt van de pier" in CLAUDE.md)
+    for part, cell in ((ACC[:1], "nearest"), (ACC[1:], "land")):
+        r = get("https://previous-runs-api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&hourly=wind_speed_10m_previous_day1"
+                "&models=%s&wind_speed_unit=kn&timezone=UTC&past_days=%d&forecast_days=1&cell_selection=%s"
+                % (",".join(str(a[2]) for a in part), ",".join(str(a[3]) for a in part), ",".join(MODELS), ACC_DAYS, cell))
+        if not r:
+            return out
+        f += r if isinstance(r, list) else [r]
     try:
         knmi = knmi_hours([a[1] for a in ACC if a[1]], now - dt.timedelta(days=ACC_DAYS), now)
     except Exception as e:

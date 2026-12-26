@@ -375,10 +375,13 @@ const hm=iso=>{const d=new Date(iso);return pad(d.getHours())+':'+pad(d.getMinut
 let omCache={},mapCache={};  // modellen hoogstens elke 30 minuten opnieuw (ze worden toch maar een paar keer per dag nieuw berekend)
 async function loadAll(){
   const ids=Object.keys(LL),la=ids.map(k=>LL[k][0]).join(','),lo=ids.map(k=>LL[k][1]).join(','),bust='?t='+Date.now();
-  const om='https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&timezone=Europe%2FAmsterdam&forecast_days=7&wind_speed_unit=kn';
+  const OMU=(la,lo)=>'https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&timezone=Europe%2FAmsterdam&forecast_days=7&wind_speed_unit=kn',om=OMU(la,lo);
+  // wind: de pier (eerste in LL) apart met het dichtstbijzijnde rasterpunt; standaard kiest Open-Meteo een punt op land en dat gaf ruim 3 kn te weinig
+  const wq='&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunrise,sunset&models='+OMM.join(',');
+  const wind=()=>Promise.all([getJ(OMU(...LL[ids[0]])+wq+'&cell_selection=nearest'),getJ(OMU(ids.slice(1).map(k=>LL[k][0]).join(','),ids.slice(1).map(k=>LL[k][1]).join(','))+wq)]).then(r=>r.flat());
   const [lv,br,m1,m2]=await Promise.allSettled([
     getJ(RAW+'live.json'+bust),getJ('https://data.buienradar.nl/2.0/feed/json'),
-    omCache.m1&&Date.now()-omCache.at<30*60e3?omCache.m1:getJ(om+'&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=sunrise,sunset&models='+OMM.join(',')),
+    omCache.m1&&Date.now()-omCache.at<30*60e3?omCache.m1:wind(),
     omCache.m2&&Date.now()-omCache.at<30*60e3?omCache.m2:getJ(om+'&hourly=temperature_2m,precipitation,weather_code,cloud_cover&models=knmi_seamless')]);
   // windkaart: alleen opnieuw ophalen als live.json zegt dat er een nieuwe is
   const mk=lv.status==='fulfilled'&&lv.value.map||'';
