@@ -218,21 +218,22 @@ table.m td.wx{font-size:12px;color:var(--mute);height:40px}
 .kleg .bar{height:9px;border-radius:5px}
 .kleg .tk{position:relative;height:15px}.kleg .tk span{position:absolute;transform:translateX(-50%);white-space:nowrap}.kleg .tk span:first-child{transform:none}.kleg .tk span:last-child{transform:translateX(-100%)}
 .kleg .sw{display:flex;flex-wrap:wrap;gap:3px 10px}.kleg .sw i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.khint{position:absolute;z-index:850;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(7,20,37,.85);color:#fff;font-weight:500;padding:10px 16px;border-radius:14px;pointer-events:none;opacity:0;transition:opacity .2s;text-align:center;max-width:80%}.khint.on{opacity:1}
 .kmsg{position:absolute;inset:0;z-index:900;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;background:rgba(7,20,37,.75)}
 .kicon{background:none;border:0}
 .ks{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;pointer-events:auto;cursor:pointer}
-.ks .c{position:relative;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#07142a;border:3.5px solid #000;box-shadow:0 0 0 2px #07142a,0 4px 12px rgba(0,0,0,.45)}
-.ks .c small{position:absolute;top:-9px;right:-11px;font-size:10px;font-weight:700;background:#07142a;color:#fff;border-radius:7px;padding:0 4px;line-height:15px}
+.ks .c{position:relative;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:#07142a;border:3.5px solid #000;box-shadow:0 0 0 2px #07142a,0 4px 12px rgba(0,0,0,.45)}
+.ks .c small{position:absolute;top:-9px;right:-11px;font-size:10px;font-weight:500;background:#07142a;color:#fff;border-radius:7px;padding:0 4px;line-height:15px}
 .ks .a{position:absolute;left:50%;top:50%;width:0;height:0}
 .ks .a i{position:absolute;left:-7px;top:20px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:11px solid #fff;filter:drop-shadow(0 0 1.5px #07142a)}
-.ks .n{position:absolute;left:44px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:12.5px;font-weight:700;color:#fff;background:rgba(7,20,37,.82);border-radius:8px;padding:2px 7px 3px;line-height:1.25}
-.ks .n em{font-style:normal;font-weight:600;display:block;font-size:11px}
+.ks .n{position:absolute;left:44px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:12.5px;font-weight:500;color:#fff;background:rgba(7,20,37,.72);border-radius:8px;padding:2px 7px 3px;line-height:1.25}
+.ks .n em{font-style:normal;font-weight:500;display:block;font-size:11px}
 .ks.small .c{width:30px;height:30px;font-size:13px;border-width:3px}.ks.small .a i{top:15px}.ks.small .n{left:36px;font-size:11.5px}
 .kst{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer}
-.kst .c{position:relative;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#07142a;border:2px solid #07142a;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.kst .c{position:relative;width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:11px;color:#07142a;border:2px solid #07142a;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .kst .a{position:absolute;left:50%;top:50%;width:0;height:0}
 .kst .a i{position:absolute;left:-1.5px;top:12px;width:3px;height:11px;background:#07142a;border-radius:2px}
-.kst.pier .c{width:34px;height:34px;font-size:14px;border:3px solid #fff}.kst.pier .a i{top:16px;background:#fff;box-shadow:0 0 0 1px #07142a}
+.kst.pier .c{width:30px;height:30px;font-size:13px;border:2.5px solid #fff}.kst.pier .a i{top:16px;background:#fff;box-shadow:0 0 0 1px #07142a}
 .kme{width:16px;height:16px;border-radius:50%;background:#2f8bff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,139,255,.3);transform:translate(-50%,-50%);position:absolute}
 .kpin{position:absolute;width:22px;height:22px;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #07142a}
 .ktl{display:flex;gap:12px;align-items:center;margin-top:12px}
@@ -321,7 +322,7 @@ nav.tabs svg{width:24px;height:24px}
 
 <!-- KAART -->
 <section class="view" id="v-kaart">
-  <div class="dhead" style="padding-bottom:14px"><div class="wrap"><div class="brand" style="margin-bottom:14px">Wing<span>foil</span> Alert</div><h2>Windkaart</h2><p class="mute small" style="margin:6px 0 0">Verwachting van KNMI HARMONIE, elk uur en rond je spots tot op 2 km. Knijp om in te zoomen, tik ergens voor de wind op die plek.</p></div></div>
+  <div class="dhead" style="padding-bottom:14px"><div class="wrap"><div class="brand" style="margin-bottom:14px">Wing<span>foil</span> Alert</div><h2>Windkaart</h2><p class="mute small" style="margin:6px 0 0">Verwachting van KNMI HARMONIE, elk uur en rond je spots tot op 2 km. Beweeg en zoom met twee vingers, tik ergens voor de wind op die plek, tik op een spot om hem te openen.</p></div></div>
   <div class="wrap">
     <div class="card kbest" id="kbest" style="display:none"></div>
     <div class="klayers" role="group" aria-label="Wat de kaart kleurt">
@@ -333,6 +334,7 @@ nav.tabs svg{width:24px;height:24px}
       <div class="ktime" id="ktime"><b>Nu</b><span></span></div>
       <div class="ktools"><button type="button" id="kfitme" title="Mijn spots" aria-label="Zoom naar mijn spots"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></button><button type="button" id="kfitnl" title="Heel Nederland" aria-label="Zoom naar heel Nederland">NL</button><button type="button" id="kloc" title="Waar ben ik" aria-label="Toon mijn locatie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg></button></div>
       <div class="kleg" id="kleg"></div>
+      <div class="khint" id="khint">Gebruik twee vingers om de kaart te bewegen</div>
       <div class="kmsg mute" id="kmsg">De windkaart is nog niet klaar. Hij wordt elke paar uur vernieuwd.</div>
     </div>
     <div class="ktl">
@@ -345,9 +347,9 @@ nav.tabs svg{width:24px;height:24px}
       <div class="card" id="krank"></div>
     </div>
     <details class="card khow"><summary>Zo lees je de kaart</summary><ul>
-      <li><b>Kleuren</b>: de verwachte gemiddelde wind (of de stoten) in knopen, dezelfde kleuren als in de rest van de app. Bij <b>Wingbaar</b>: groen is 16 tot 28 kn, paars pro's only, rood te hard. De richtingregels per spot zie je aan de rand van de spotbolletjes.</li>
+      <li><b>Kleuren</b>: de verwachte gemiddelde wind (of de stoten) in knopen: van blauw (weinig) via groen (16 kn) en geel naar oranje, rood en paars (heel hard). Bij <b>Wingbaar</b>: groen is 16 tot 28 kn, paars pro's only, rood te hard. De richtingregels per spot zie je aan de rand van de spotbolletjes.</li>
       <li><b>Bewegende strepen</b>: zo stroomt de wind. Snelle strepen is veel wind. Zet ze uit met "Stroming".</li>
-      <li><b>Bolletjes met naam</b>: je spots. Het getal is de verwachte wind (midden van zes modellen, bij Mooie Nel van HARMONIE en AROME) op het gekozen uur, het kleine getal de stoten, de witte punt wijst waar de wind naartoe waait. De rand kleurt volgens jouw alert.</li>
+      <li><b>Bolletjes met naam</b>: je spots. Het getal is de verwachte wind (midden van zes modellen, bij Mooie Nel van HARMONIE en AROME) op het gekozen uur, het kleine getal de stoten, de witte punt wijst waar de wind naartoe waait. De rand kleurt volgens jouw alert. Tik erop om de spot te openen.</li>
       <li><b>Kleine bolletjes</b> (alleen bij Nu): wat de KNMI-stations nu meten. Het witte bolletje is de pier van IJmuiden (Rijkswaterstaat). Het streepje wijst met de wind mee.</li>
       <li>Rond je spots rekent de kaart met een fijn raster (ongeveer 4 km), daarbuiten met een grover raster (ongeveer 15 km). Na ongeveer twee dagen gaat HARMONIE over in het Europese model.</li>
     </ul><p class="tiny mute" style="margin:10px 0 0">Bronnen: KNMI HARMONIE via <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0). Metingen: KNMI via <a href="https://www.buienradar.nl">Buienradar</a> en Rijkswaterstaat. Ondergrond: PDOK BRT-Achtergrondkaart, Kadaster (CC BY 4.0).</p></details>
@@ -866,7 +868,7 @@ function renderDetail(sp,root,hrs){
 // raster voor heel Nederland, elk uur (map.json v2, één teken per waarde). Daarboven stromende windstrepen,
 // de spots met de verwachting van de zes modellen, de metingen van nu en een tijdlijn met de goede momenten.
 const KABC=(()=>{const m=new Int16Array(128).fill(-1);let n=0;for(let c=40;c<127;c++){if(c===92)continue;m[c]=n++}return m})();
-let G=null,mt=0,mNow=0,klayer='wind',kflow=true,kmap=null,kpick=null,ktimer=null,kField=null,kFlow=null,kMarks=null,kMe=null,kPin=null,kShown=false;
+let kHadGrid=false,G=null,mt=0,mNow=0,klayer='wind',kflow=true,kmap=null,kpick=null,ktimer=null,kField=null,kFlow=null,kMarks=null,kMe=null,kPin=null,kShown=false;
 function kGrid(){
   const g=D.grid;if(!g){G=null;return}
   const T=g.time.map(t=>new Date(t).getTime());
@@ -876,7 +878,9 @@ function kGrid(){
   grids.sort((a,b)=>(a.lats[1]-a.lats[0])-(b.lats[1]-b.lats[0]));
   G={time:g.time,T,grids};
   const now=Date.now();mNow=0;T.forEach((t,i)=>{if(t<=now)mNow=i});
-  if(!kShown||mt>T.length-1)mt=mNow;
+  // eerste keer (of na een nieuwe kaart met minder uren): naar nu
+  if(!kHadGrid||!kShown||mt>T.length-1)mt=mNow;
+  kHadGrid=true;
 }
 function kFrame(gr,t){
   if(gr.F[t])return gr.F[t];
@@ -916,24 +920,33 @@ function kPoint(t,la,lo){const u=kAt(t,'u',la,lo),v=kAt(t,'v',la,lo),s=kAt(t,'s'
   return{s,g:kAt(t,'g',la,lo),d:u!==u?null:(Math.atan2(-u,-v)*180/Math.PI+360)%360,r:kAt(t,'r',la,lo),th:kAt(t,'th',la,lo)>0.35}}
 // kleuren per laag
 const RAINC=[[0.1,[159,212,255]],[0.6,[58,141,255]],[2,[255,210,63]],[5,[255,59,78]]];
+// fellere kleurschaal alleen voor de kaart (wens gebruiker 26 dec: niet pastel)
+const KSC=[[0,'#2b3fc9'],[5,'#1f6fff'],[9,'#00a8ff'],[12,'#00d2d0'],[16,'#18e070'],[20,'#a6ee00'],[24,'#ffe500'],[28,'#ff8c00'],[32,'#ff2a3d'],[38,'#e0189b'],[45,'#9b2cf0']].map(([k,c])=>[k,hex(c),c]);
+function kRgb(k){if(k==null||k!==k)return[60,70,90];if(k<=0)return KSC[0][1];for(let i=1;i<KSC.length;i++){if(k<=KSC[i][0]){const[a,ca]=KSC[i-1],[b,cb]=KSC[i],t=(k-a)/(b-a);return ca.map((v,j)=>Math.round(v+(cb[j]-v)*t))}}return KSC[KSC.length-1][1]}
+const kwcs=k=>`background:rgb(${kRgb(k).join(',')});color:${k!=null&&(k<11||k>=31)?'#fff':'#07142a'}`;
 function kColor(la,lo){
   if(klayer==='rain'){const r=kAt(mt,'r',la,lo);if(r!==r)return null;if(kAt(mt,'th',la,lo)>0.35)return[224,64,251,235];
     if(r<0.1)return[7,20,37,120];let c=RAINC[0][1];for(const[k,cc]of RAINC)if(r>=k)c=cc;return[...c,215]}
   const k=kAt(mt,klayer==='gust'?'g':'s',la,lo);if(k!==k)return null;
   if(klayer==='wing'){if(k<12)return[9,24,44,200];if(k<16)return[22,105,72,225];if(k<=28)return[34,224,122,235];if(k<=35)return[180,77,255,235];return[255,59,78,235]}
-  return[...rgb(k),235];
+  return[...kRgb(k),255];
 }
 function kLegend(){
   let h='';
-  if(klayer==='wind'||klayer==='gust')h=`<div style="margin-bottom:3px">${klayer==='gust'?'Stoten':'Gemiddelde wind'} in knopen</div><div class="bar" style="background:linear-gradient(90deg,${SC.filter(([k])=>k<=36).map(([k,c])=>`${c} ${(k/36*100).toFixed(1)}%`).join(',')})"></div><div class="tk"><span style="left:0">0</span><span style="left:27.8%">10</span><span style="left:44.4%">16</span><span style="left:77.8%">28</span><span style="left:100%">36+</span></div>`;
+  if(klayer==='wind'||klayer==='gust')h=`<div style="margin-bottom:3px">${klayer==='gust'?'Stoten':'Gemiddelde wind'} in knopen</div><div class="bar" style="background:linear-gradient(90deg,${KSC.filter(([k])=>k<=36).map(([k,,c])=>`${c} ${(k/36*100).toFixed(1)}%`).join(',')})"></div><div class="tk"><span style="left:0">0</span><span style="left:27.8%">10</span><span style="left:44.4%">16</span><span style="left:77.8%">28</span><span style="left:100%">36+</span></div>`;
   else if(klayer==='wing')h=`<div class="sw"><span><i style="background:#16694a"></i>12–16 bijna</span><span><i style="background:var(--top)"></i>16–28 wingbaar</span><span><i style="background:var(--pro)"></i>28–35 pro's</span><span><i style="background:var(--no)"></i>te hard</span></div>`;
   else h=`<div class="sw"><span><i style="background:#9fd4ff"></i>motregen</span><span><i style="background:#3a8dff"></i>regen</span><span><i style="background:#ffd23f"></i>flink</span><span><i style="background:#ff3b4e"></i>heel veel</span><span><i style="background:#e040fb"></i>onweer</span></div>`;
   $('kleg').innerHTML=h;
 }
 function kInit(){
   if(kmap||!window.L)return;
-  kmap=L.map('lmap',{zoomSnap:0.25,minZoom:6,maxZoom:15,attributionControl:true,preferCanvas:false,worldCopyJump:false,maxBounds:[[49.5,1.2],[54.8,9.2]]});
+  const coarse=matchMedia('(pointer:coarse)').matches;
+  kmap=L.map('lmap',{dragging:!coarse,tap:false,zoomSnap:0.25,minZoom:6,maxZoom:15,attributionControl:true,preferCanvas:false,worldCopyJump:false,maxBounds:[[49.5,1.2],[54.8,9.2]]});
   kmap.attributionControl.setPrefix(false);
+  if(coarse){const el=$('lmap'),hint=$('khint');let ht=0;
+    // knijpen met twee vingers zoomt en schuift de kaart (Leaflet), één vinger scrolt gewoon de pagina
+    el.addEventListener('touchstart',e=>{if(e.touches.length>1)hint.classList.remove('on')},{passive:true});
+    el.addEventListener('touchmove',e=>{if(e.touches.length===1){hint.classList.add('on');clearTimeout(ht);ht=setTimeout(()=>hint.classList.remove('on'),1400)}},{passive:true});}
   kmap.createPane('field').style.zIndex=150;kmap.createPane('flow').style.zIndex=420;kmap.getPane('flow').style.pointerEvents='none';kmap.getPane('field').style.pointerEvents='none';
   L.tileLayer('https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png',{minZoom:6,maxZoom:19,maxNativeZoom:19,attribution:'Kaart <a href="https://www.pdok.nl">PDOK</a>, Kadaster · Wind KNMI HARMONIE via <a href="https://open-meteo.com">Open-Meteo</a>'}).addTo(kmap);
   // windveld
@@ -990,15 +1003,16 @@ let FC={};
 function kMarkers(){
   if(!kmap||!G)return;kMarks.clearLayers();const z=kmap.getZoom(),isNow=mt===mNow;
   if(isNow){
-    ST.forEach(s=>{if(s[0]==='IJmuiden'&&!D.pierFallback)return;
-      kMarks.addLayer(L.marker([s[1],s[2]],{icon:kIcon(`<div class="kst" title="${esc(s[0])}"><span class="a" style="transform:rotate(${s[5]??0}deg)"><i></i></span><span class="c" style="${wcs(s[3])}">${s[3]}</span></div>`),keyboard:false}).on('click',e=>{L.DomEvent.stop(e);kPickAt(s[1],s[2],{st:s})}))});
-    if(!D.pierFallback)kMarks.addLayer(L.marker([52.4637,4.5323],{icon:kIcon(`<div class="kst pier" title="Pier IJmuiden"><span class="a" style="transform:rotate(${PL[3]??0}deg)"><i></i></span><span class="c" style="${wcs(PL[1])}">${Math.round(PL[1])}</span></div>`),keyboard:false,zIndexOffset:500}).on('click',e=>{L.DomEvent.stop(e);kPickAt(52.4637,4.5323,{pier:1})}));
+    if(z>=8)ST.forEach(s=>{if(s[0]==='IJmuiden'&&!D.pierFallback)return;
+      kMarks.addLayer(L.marker([s[1],s[2]],{icon:kIcon(`<div class="kst" title="${esc(s[0])}"><span class="a" style="transform:rotate(${s[5]??0}deg)"><i></i></span><span class="c" style="${kwcs(s[3])}">${s[3]}</span></div>`),keyboard:false}).on('click',e=>{L.DomEvent.stop(e);kPickAt(s[1],s[2],{st:s})}))});
+    if(!D.pierFallback)kMarks.addLayer(L.marker([52.4637,4.5323],{icon:kIcon(`<div class="kst pier" title="Pier IJmuiden"><span class="a" style="transform:rotate(${PL[3]??0}deg)"><i></i></span><span class="c" style="${kwcs(PL[1])}">${Math.round(PL[1])}</span></div>`),keyboard:false,zIndexOffset:500}).on('click',e=>{L.DomEvent.stop(e);kPickAt(52.4637,4.5323,{pier:1})}));
   }
-  SPOTS.forEach(sp=>{const h=kHourIdx(sp.id),[la,lo]=LL[sp.id];
+  SPOTS.forEach(sp=>{if(!sp.own&&z<8.5)return;  // uitgezoomd: alleen je eigen spots, anders te druk
+    const h=kHourIdx(sp.id),[la,lo]=LL[sp.id];
     const k=h?.k,st=h?status(sp,k,h.d):'low',ring=h&&!h.light?'#3b4a60':`var(--${st})`;
-    const nm=sp.own||z>=9.5?`<span class="n">${esc(sp.name.split(',')[0])}<em style="color:${h&&!h.light?'var(--dim)':st==='low'?'#cfd8e3':`var(--${st})`}">${h?(h.light?(st==='ok'?stext(sp,st,k,h.d):LBL[st]):'donker'):'geen verwachting'}</em></span>`:'';
-    kMarks.addLayer(L.marker([la,lo],{icon:kIcon(`<div class="ks${sp.own?'':' small'}"><span class="a" style="transform:rotate(${Math.round(h?.d??0)}deg)">${h?'<i></i>':''}</span><span class="c" style="${wcs(k)};border-color:${ring}">${k==null?'–':Math.round(k)}${h?.g!=null?`<small>${Math.round(h.g)}</small>`:''}</span>${nm}</div>`),zIndexOffset:sp.own?1000:800,keyboard:false})
-      .on('click',e=>{L.DomEvent.stop(e);kPickAt(la,lo,{sp})}))});
+    const nm=(sp.own&&z>=9)||z>=10.5?`<span class="n">${esc(sp.name.split(',')[0])}<em style="color:${h&&!h.light?'var(--dim)':st==='low'?'#cfd8e3':`var(--${st})`}">${h?(h.light?(st==='ok'?stext(sp,st,k,h.d):LBL[st]):'donker'):'geen verwachting'}</em></span>`:'';
+    kMarks.addLayer(L.marker([la,lo],{icon:kIcon(`<div class="ks${sp.own&&z>=9?'':' small'}"><span class="a" style="transform:rotate(${Math.round(h?.d??0)}deg)">${h?'<i></i>':''}</span><span class="c" style="${kwcs(k)};border-color:${ring}">${k==null?'–':Math.round(k)}${h?.g!=null&&z>=8.5?`<small>${Math.round(h.g)}</small>`:''}</span>${nm}</div>`),zIndexOffset:sp.own?1000:800,keyboard:false})
+      .on('click',e=>{L.DomEvent.stop(e);location.hash='#spot-'+sp.id}))});
   if(kMe)kMarks.addLayer(kMe);
   if(kPin)kMarks.addLayer(kPin);
 }
