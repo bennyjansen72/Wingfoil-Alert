@@ -820,7 +820,7 @@ function renderDetail(sp,root,hrs){
   const A=accOf(sp.id),RK=rankModels(A),dec=v=>v.toFixed(1).replace('.',',');
   $q('mleg').innerHTML=!A?`<div class="legend">${RK.map(([m])=>`<span><i style="background:${MODELS[m][2]}"></i>${MODELS[m][0]} <span style="color:var(--dim)">${MODELS[m][1]}</span></span>`).join('')}</div>`:
     `<div class="mute tiny" style="margin-top:8px">Nauwkeurigste model bovenaan</div><ol class="rank">${RK.map(([m],n)=>{const a=A.m[m];return`<li><b class="rk">${a?n+1:'–'}</b><i style="background:${MODELS[m][2]}"></i><div class="rn2"><div>${MODELS[m][0]} <span class="tiny" style="color:var(--dim)">${MODELS[m][1]}</span></div>${a?`<div class="rbar"><span style="width:${a[0]}%;background:${MODELS[m][2]}"></span></div><div class="mute tiny">gemiddeld ${dec(a[1])} kn ernaast${Math.abs(a[2])>=1?`, vaak te ${a[2]>0?'hoog':'laag'}`:''}</div>`:'<div class="mute tiny">nog geen vergelijking</div>'}</div><b class="rpc">${a?a[0]+'%':''}</b></li>`}).join('')}</ol>
-    <div class="mute tiny" style="margin-bottom:12px">Het percentage: hoe vaak de verwachting van een dag eerder hooguit 3 knopen naast de meting van ${esc(A.st)} zat. Laatste ${D.acc.days} dagen, ${A.n} uren met minstens 10 knopen wind.</div>`;
+    <div class="mute tiny" style="margin-bottom:12px">Het percentage: hoe vaak de verwachting van een dag eerder hooguit 3 knopen naast de meting van ${esc(A.st)} zat. Laatste ${D.acc.days} dagen, ${A.n} uren met minstens 10 knopen wind.${A.mid?` Het midden van alle modellen samen haalt ${A.mid[0]}%: daarmee rekent de app.`:''}</div>`;
   // grafiek met alle modellen
   const svg=$q('mchart');
   const draw=()=>{const w=svg.clientWidth||600,h=230,pl=28,pr=12,pt=12,pb=28,n=hrs.length;if(n<2){svg.innerHTML='';return}

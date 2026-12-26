@@ -190,6 +190,11 @@ def pier_hours():
     return res
 
 
+def rate(e):
+    """[% hoogstens 3 kn ernaast, gemiddelde afwijking, gemiddeld te hoog of te laag] van een lijst afwijkingen in kn."""
+    return [round(100 * sum(abs(x) <= ACC_KN for x in e) / len(e)), round(sum(map(abs, e)) / len(e), 1), round(sum(e) / len(e), 1)]
+
+
 def score(obs, hourly):
     """Per model [% van de uren hoogstens 3 kn ernaast, gemiddelde afwijking in kn, gemiddeld te hoog (+) of te laag (-)].
     Alle modellen worden op precies dezelfde uren beoordeeld. Een uur telt als het gemeten óf verwacht (midden van de
@@ -207,8 +212,10 @@ def score(obs, hourly):
     res = {}
     for m in ms:
         e = [H[m][i] - obs[hourly["time"][i]] for i in use]
-        res[m] = [round(100 * sum(abs(x) <= ACC_KN for x in e) / len(e)), round(sum(map(abs, e)) / len(e), 1), round(sum(e) / len(e), 1)]
-    return {"n": len(use), "m": res}
+        res[m] = rate(e)
+    # het midden van de modellen: daarmee rekenen het label, de vijf dagen en de meldingen
+    mid = rate([statistics.median(H[m][i] for m in ms) - obs[hourly["time"][i]] for i in use])
+    return {"n": len(use), "m": res, "mid": mid}
 
 
 def accuracy(old):
