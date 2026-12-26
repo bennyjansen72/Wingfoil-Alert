@@ -58,7 +58,7 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - Foto's: `.ph-<id>` in de CSS, `bg-<id>.jpg` (staand) en `bg-<id>-wide.jpg`. Allemaal foto's van de gebruiker; lucht en water zijn waar nodig doorgetrokken. Nieuwe foto ook in `sw.js`. Script: project-files `wingfoil-app/spotpaginas/`.
 - Wind: Mooie Nel van KNMI Schiphol, Uitgeestermeer van KNMI Berkhout (keuze gebruiker 26 dec: IJmuiden ligt aan zee en meet te veel; `knmi` in `SPOTS` in index.html, `live` in alerts.py), Amstelmeer van het dichtstbijzijnde station (Den Helder); de naam staat rechtsboven. De balk toont bij de pier de golfboei, anders de verwachting van vandaag (na zonsondergang: morgen).
 - Mooie Nel heeft onder stoten, richting en temperatuur een link naar Windguru-station 1264, de metingen bij de jachthaven (wens gebruiker 26 dec; `link` in `SPOTS`).
-- Grafiek: `pierChart(o)` werkt voor elke spot. `fetch_data.py` verzamelt de metingen van de stations (`STATIONS`) in `live.json` als `hist` (24 uur; Buienradar geeft alleen de laatste meting).
+- Grafiek: `pierChart(o)` werkt voor elke spot. `fetch_data.py` verzamelt de metingen van de stations (`STATIONS`) in `live.json` als `hist` (24 uur; Buienradar geeft alleen de laatste meting). Gaten bij Schiphol (EHAM) en Den Helder (EHKD) vult `fill()` met de halfuurlijkse vliegveldmeldingen (METAR, aviationweather.gov, 24 uur terug; wens gebruiker 26 dec). Die noemen stoten alleen als ze fors zijn, dus de stotenlijn kan daar ontbreken. Berkhout heeft geen vliegveld.
 
 ## Uurtabel
 
