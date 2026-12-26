@@ -50,6 +50,12 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - Per spot het dichtstbijzijnde meetpunt (`WT` in index.html, codes ook in `WATER` in fetch_data.py): pier en IJmuiden `ijmuiden.buitenhaven` (1 km), Mooie Nel `spaarndam.zijkanaalc` (2 km), IJburg `amsterdam.schellingwouderbrug` (3 km), Muiderzand `diemen.muidenbrug` (8 km, Amsterdam-Rijnkanaal), Lelystad `markermeer.midden` (13 km). Uitgeestermeer en Amstelmeer: geen meetpunt in de buurt, dat staat er ook.
 - Nu-pagina: "zeewater" in de golfboeibalk op het openingsscherm. Spotpagina: regel onder het opstapadvies met meetpunt, afstand en tijd. Metingen ouder dan 48 uur worden niet getoond.
 
+## Spotpagina met eigen foto (sinds 26 dec, wens gebruiker: Mooie Nel "zoals het openingsscherm maar dan met deze foto")
+
+- `photo:'mooienel'` in `SPOTS` geeft een spot een openingsscherm zoals Nu (`renderHero()`, `#hhero` en `#hday` in `v-spot`), met daaronder de gewone spotonderdelen. `body[data-photo]` kiest de foto: `bg-mooienel.jpg` (staand, donker water onderaan doorgetrokken) en `bg-mooienel-wide.jpg` (origineel). Nieuwe spot met foto: `photo` zetten, CSS-regels en `sw.js` aanvullen.
+- Alles komt van KNMI Schiphol, dat staat rechtsboven. De balk toont de verwachting van vandaag (na zonsondergang: morgen) en het water, want er is geen golfboei.
+- Grafiek: `pierChart(o)` werkt nu voor elke spot. De metingen van Schiphol verzamelt `fetch_data.py` elke ronde in `live.json` als `sch` (24 uur, Buienradar geeft alleen de laatste meting).
+
 ## Uurtabel
 
 - De eerste kolom (modelnamen) is smal en doorzichtig (wens gebruiker 20 dec): korte namen (`MSHORT`: HARM, ICON, AROME, ECMWF, GFS, UKMO), half doorzichtige achtergrond met vervaging. De volledige namen staan in de legenda erboven.

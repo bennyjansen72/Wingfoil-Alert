@@ -97,6 +97,23 @@ def water():
     return res
 
 
+def schiphol(prev):
+    """Wind van KNMI Schiphol (Buienradar) van de laatste 24 uur, voor de grafiek van Mooie Nel.
+    Buienradar geeft alleen de laatste meting, dus die komt elke ronde achter de vorige reeks.
+    Rijen: [tijdstip, wind m/s, stoten m/s, richting], net als de pier."""
+    now = dt.datetime.now(dt.timezone.utc)
+    rows = {r[0]: r for r in prev}
+    # Buienradar weigert een User-Agent zonder versienummer
+    r = urllib.request.Request("https://data.buienradar.nl/2.0/feed/json", headers={"User-Agent": "wingfoil-alert/1.0"})
+    d = json.load(urllib.request.urlopen(r, timeout=30))
+    for s in d["actual"]["stationmeasurements"]:
+        if s["stationname"] == "Meetstation Schiphol" and s.get("windspeed") is not None:
+            t = dt.datetime.fromisoformat(s["timestamp"]).replace(tzinfo=ZoneInfo("Europe/Amsterdam")).isoformat()
+            rows[t] = [t, s["windspeed"], s.get("windgusts"), s.get("winddirectiondegrees")]
+    return sorted((r for r in rows.values() if now - dt.datetime.fromisoformat(r[0]) < dt.timedelta(hours=24)),
+                  key=lambda r: dt.datetime.fromisoformat(r[0]))
+
+
 # Windkaart: een grof raster over heel Nederland en een fijn raster rond de spots in Noord-Holland,
 # IJmeer en Markermeer (HARMONIE rekent op 2 km, het fijne raster volgt dat zo goed als het kan).
 RASTERS = [(50.7, 53.7, 3.2, 7.25, 0.15), (52.2, 53.0, 4.3, 5.55, 0.05)]
@@ -176,6 +193,16 @@ if __name__ == "__main__":
         print("water", L["water"])
     except Exception as e:  # watertemperatuur mag live.json nooit tegenhouden
         print("water fout", e)
+    try:
+        prev = json.load(open(os.path.join(OUT, "live.json"))).get("sch") or []
+    except Exception:
+        prev = []
+    try:
+        L["sch"] = schiphol(prev)
+        print("Schiphol", len(L["sch"]), L["sch"][-1:])
+    except Exception as e:  # Schiphol mag live.json nooit tegenhouden; de reeks blijft bewaard
+        L["sch"] = prev
+        print("Schiphol fout", e)
     mp = os.path.join(OUT, "map.json")
     try:
         old = json.load(open(mp))
