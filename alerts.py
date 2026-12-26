@@ -164,15 +164,17 @@ def evening_messages(now, S):
     key = "avond:" + day.isoformat()
     if key in S["sent"] or not (at - dt.timedelta(hours=LEAD) <= now <= at + dt.timedelta(hours=LATE)):
         return []
-    url = ("https://api.open-meteo.com/v1/forecast?latitude=" + ",".join(str(s["lat"]) for s in SPOTS)
-           + "&longitude=" + ",".join(str(s["lon"]) for s in SPOTS)
-           + "&timezone=Europe%2FAmsterdam&forecast_days=3&wind_speed_unit=kn"
-           + "&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&models=" + ",".join(MODELS))
-    om = get(url)
-    if not om:
-        print("Geen verwachting van Open-Meteo, volgende run opnieuw.")
-        return []
-    om = om if isinstance(om, list) else [om]
+    om = []
+    # de pier (eerste spot) apart met het dichtstbijzijnde rasterpunt, net als in index.html
+    for part, cell in ((SPOTS[:1], "nearest"), (SPOTS[1:], "land")):
+        r = get("https://api.open-meteo.com/v1/forecast?latitude=" + ",".join(str(s["lat"]) for s in part)
+                + "&longitude=" + ",".join(str(s["lon"]) for s in part)
+                + "&timezone=Europe%2FAmsterdam&forecast_days=3&wind_speed_unit=kn&cell_selection=" + cell
+                + "&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&models=" + ",".join(MODELS))
+        if not r:
+            print("Geen verwachting van Open-Meteo, volgende run opnieuw.")
+            return []
+        om += r if isinstance(r, list) else [r]
     lines, names = [], []
     for sp, loc in zip(SPOTS, om):
         w = best_window(sp, loc["hourly"], day)

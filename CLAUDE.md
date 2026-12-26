@@ -60,6 +60,16 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - Mooie Nel heeft onder stoten, richting en temperatuur een link naar Windguru-station 1264, de metingen bij de jachthaven (wens gebruiker 26 dec; `link` in `SPOTS`).
 - Grafiek: `pierChart(o)` werkt voor elke spot. `fetch_data.py` verzamelt de metingen van de stations (`STATIONS`) in `live.json` als `hist` (24 uur; Buienradar geeft alleen de laatste meting). Gaten bij Schiphol (EHAM) en Den Helder (EHKD) vult `fill()` met de halfuurlijkse vliegveldmeldingen (METAR, aviationweather.gov, 24 uur terug; wens gebruiker 26 dec). Die noemen stoten alleen als ze fors zijn, dus de stotenlijn kan daar ontbreken. Berkhout heeft geen vliegveld.
 
+## Nauwkeurigheid van de modellen (sinds 26 dec, wens gebruiker: beste model bovenaan met percentage)
+
+- `accuracy()` in fetch_data.py, één keer per dag, resultaat als `acc` in live.json. Vergelijkt de verwachting van een dag eerder (Open-Meteo previous-runs, `_previous_day1`) met de meting op het hele uur: pier van Rijkswaterstaat, andere spots KNMI-uurgegevens (`FF`, hele m/s) van Schiphol, Berkhout, Den Helder en Lelystad. De verwachting is die voor de plek van het station.
+- Percentage = aandeel uren waarin het model hooguit 3 kn ernaast zat, laatste 60 dagen, alleen uren met minstens 10 kn (gemeten of midden van de modellen). Alle modellen op dezelfde uren. `mid` = zelfde cijfer voor het midden van de modellen.
+- `rankModels()` in index.html sorteert de ranglijst bij "Modellen vergelijken" en de rijen van de uurtabel; de grafiek tekent het beste model dik. Zonder cijfers: oude volgorde.
+
+## Rasterpunt van de pier (26 dec)
+
+- Open-Meteo kiest standaard een rasterpunt op land. Voor de pier gaf dat te weinig wind (midden van de modellen 3,5 kn te laag, 43% goed); met `cell_selection=nearest` 0,3 kn te laag en 67% goed. Daarom haalt de app, `alerts.py` en `accuracy()` de pier apart op. Bij Den Helder was "nearest" juist slechter, dus de andere spots houden de standaard.
+
 ## Uurtabel
 
 - De eerste kolom (modelnamen) is smal en doorzichtig (wens gebruiker 20 dec): korte namen (`MSHORT`: HARM, ICON, AROME, ECMWF, GFS, UKMO), half doorzichtige achtergrond met vervaging. De volledige namen staan in de legenda erboven.
