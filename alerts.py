@@ -58,7 +58,8 @@ SPOTS = [
     dict(id="ijmuiden", name="IJmuiden Havenhoofd Zuid", short="IJmuiden", lat=52.468, lon=4.545, min=16, max=28,
          top=[(315, 22.5), (180, 247.5)], ok=[(247.5, 315)], off=[(30, 165)], side=True, live="pier", launch=launch_ijm),
     dict(id="mooienel", name="Mooie Nel", short="Mooie Nel", lat=52.4045, lon=4.674, min=17, max=30,
-         top=[(0, 225)], ok=[], off=[], live="Schiphol", launch=launch_mn),
+         top=[(0, 225)], ok=[], off=[], live="Schiphol", launch=launch_mn,
+         use=["knmi_harmonie_arome_netherlands", "meteofrance_arome_france_hd"]),
     dict(id="uitgeestermeer", name="Uitgeestermeer", short="Uitgeestermeer", lat=52.52, lon=4.715, min=16, max=28,
          top=[(247.5, 112.5)], ok=[], off=[], live="Berkhout"),
     dict(id="amstelmeer", name="Amstelmeer, Lutjestrand", short="Amstelmeer", lat=52.885, lon=4.915, min=16, max=28,
@@ -191,16 +192,20 @@ def evening_messages(now, S):
 def best_window(sp, h, day):
     rise, sset = sun_times(day, sp["lat"], sp["lon"])
     hrs = []
+    # "use": bij deze spot alleen deze modellen (zelfde als in index.html), tenzij ze voor morgen ontbreken
+    models = sp.get("use") or MODELS
+    if not any(v is not None for m in models for t, v in zip(h["time"], h.get("wind_speed_10m_" + m) or []) if t[:10] == day.isoformat()):
+        models = MODELS
     for i, ts in enumerate(h["time"]):
         t = dt.datetime.fromisoformat(ts).replace(tzinfo=TZ)
         if t.date() != day or t < rise - dt.timedelta(minutes=30) or t > sset - dt.timedelta(minutes=30):
             continue
-        ks = [h.get("wind_speed_10m_" + m, [None] * (i + 1))[i] for m in MODELS]
-        gs = [h.get("wind_gusts_10m_" + m, [None] * (i + 1))[i] for m in MODELS]
+        ks = [h.get("wind_speed_10m_" + m, [None] * (i + 1))[i] for m in models]
+        gs = [h.get("wind_gusts_10m_" + m, [None] * (i + 1))[i] for m in models]
         # een stoot is nooit zwakker dan de gemiddelde wind (GFS geeft bij weinig wind soms een lagere)
         gs = [k if g is not None and k is not None and g < k else g for g, k in zip(gs, ks)]
-        ds = [h.get("wind_direction_10m_" + m, [None] * (i + 1))[i] for m in MODELS]
-        if sum(k is not None for k in ks) < 3:
+        ds = [h.get("wind_direction_10m_" + m, [None] * (i + 1))[i] for m in models]
+        if sum(k is not None for k in ks) < (3 if models is MODELS else 1):
             continue
         k, d = median(ks), circ_mean(ds)
         hrs.append(dict(t=t, ks=ks, k=k, g=median(gs), d=d, ok=good(sp, k, d)))
@@ -220,7 +225,7 @@ def best_window(sp, h, day):
     d = circ_mean([r["d"] for r in best])
     # hoeveel modellen het eens zijn: hun gemiddelde over het blok ligt binnen jouw grenzen
     agree, nm = 0, 0
-    for j in range(len(MODELS)):
+    for j in range(len(models)):
         v = [r["ks"][j] for r in best if r["ks"][j] is not None]
         if v:
             nm += 1

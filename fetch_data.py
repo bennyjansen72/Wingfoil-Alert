@@ -162,6 +162,8 @@ ACC = [("de pier van IJmuiden", None, 52.468, 4.545, ["ijmuiden"]),
        ("KNMI Berkhout", 249, 52.644, 4.979, ["uitgeestermeer"]),
        ("KNMI Den Helder", 235, 52.928, 4.781, ["amstelmeer"]),
        ("KNMI Lelystad", 269, 52.458, 5.520, ["lelystad"])]
+# Spots waar de app alleen met deze modellen rekent ("use" in SPOTS van index.html en alerts.py)
+USE = {"mooienel": ["knmi_harmonie_arome_netherlands", "meteofrance_arome_france_hd"]}
 ACC_DAYS, ACC_KN, ACC_MIN = 60, 3, 10  # goed = hoogstens 3 kn ernaast; alleen uren met minstens 10 kn
 MS_KN = 1.943844
 
@@ -195,7 +197,7 @@ def rate(e):
     return [round(100 * sum(abs(x) <= ACC_KN for x in e) / len(e)), round(sum(map(abs, e)) / len(e), 1), round(sum(e) / len(e), 1)]
 
 
-def score(obs, hourly):
+def score(obs, hourly, own=None):
     """Per model [% van de uren hoogstens 3 kn ernaast, gemiddelde afwijking in kn, gemiddeld te hoog (+) of te laag (-)].
     Alle modellen worden op precies dezelfde uren beoordeeld. Een uur telt als het gemeten óf verwacht (midden van de
     modellen) minstens 10 kn was: alleen op de meting kiezen zou modellen bevoordelen die altijd te veel wind geven."""
@@ -214,7 +216,9 @@ def score(obs, hourly):
         e = [H[m][i] - obs[hourly["time"][i]] for i in use]
         res[m] = rate(e)
     # het midden van de modellen: daarmee rekenen het label, de vijf dagen en de meldingen
-    mid = rate([statistics.median(H[m][i] for m in ms) - obs[hourly["time"][i]] for i in use])
+    # (own: alleen die modellen, zie USE)
+    mm = [m for m in ms if m in (own or ms)] or ms
+    mid = rate([statistics.median(H[m][i] for m in mm) - obs[hourly["time"][i]] for i in use])
     return {"n": len(use), "m": res, "mid": mid}
 
 
@@ -222,9 +226,9 @@ def accuracy(old):
     """Eén keer per dag opnieuw; lukt een bron niet, dan blijft de vorige uitslag staan en volgt na een uur een nieuwe poging."""
     now = dt.datetime.now(dt.timezone.utc)
     age = lambda k: (now - dt.datetime.fromisoformat(old[k])).total_seconds() / 3600 if old.get(k) else 1e9
-    if age("made") < 24 or age("tried") < 1:
+    if old.get("use") == USE and (age("made") < 24 or age("tried") < 1):  # andere modelkeuze: meteen opnieuw
         return old
-    out = {"made": old.get("made"), "tried": now.isoformat(timespec="seconds"), "days": ACC_DAYS, "spots": dict(old.get("spots") or {})}
+    out = {"made": old.get("made"), "tried": now.isoformat(timespec="seconds"), "days": ACC_DAYS, "use": USE, "spots": dict(old.get("spots") or {})}
     f = []
     # de pier apart met het dichtstbijzijnde rasterpunt, net als de app (zie "Rasterpunt van de pier" in CLAUDE.md)
     for part, cell in ((ACC[:1], "nearest"), (ACC[1:], "land")):
@@ -241,12 +245,13 @@ def accuracy(old):
         knmi = {}
     good = 0
     for (name, nr, _, _, spots), x in zip(ACC, f):
-        r = score(knmi.get(nr, {}) if nr else pier_hours(), x["hourly"])
+        obs = knmi.get(nr, {}) if nr else pier_hours()
+        r = score(obs, x["hourly"])
         print("nauwkeurigheid", name, r)
         if r:
             good += 1
             for s in spots:
-                out["spots"][s] = {"st": name, **r}
+                out["spots"][s] = {"st": name, **(score(obs, x["hourly"], USE[s]) if s in USE else r)}
     if good == len(ACC):
         out["made"] = out["tried"]
     return out
