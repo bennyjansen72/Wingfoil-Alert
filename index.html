@@ -204,7 +204,9 @@ table.m td.wx{font-size:12px;color:var(--mute);height:40px}
 .klayers .sp{flex:1;min-width:4px}
 .mapbox{position:relative;border-radius:22px;overflow:hidden;background:#07142a;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 #lmap{height:clamp(380px,calc(100svh - 330px),680px);background:#0a1a30;font:inherit}
-.leaflet-pane.leaflet-tile-pane{mix-blend-mode:multiply;opacity:.95}
+.leaflet-pane.leaflet-tile-pane{mix-blend-mode:multiply}
+/* kust en meren duidelijker (wens gebruiker 26 dec): water in de ondergrond donkerder, land blijft wit */
+.leaflet-tile-pane .leaflet-tile{filter:url(#kwater)}
 .leaflet-container a{color:var(--acc)}
 .leaflet-control-attribution{background:rgba(7,20,37,.7)!important;color:var(--mute)!important;font-size:10px!important;border-radius:8px 0 0 0}
 .leaflet-bar{border:0!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important;border-radius:12px!important;overflow:hidden}
@@ -334,6 +336,7 @@ nav.tabs svg{width:24px;height:24px}
       <div class="ktime" id="ktime"><b>Nu</b><span></span></div>
       <div class="ktools"><button type="button" id="kfitme" title="Mijn spots" aria-label="Zoom naar mijn spots"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></button><button type="button" id="kfitnl" title="Heel Nederland" aria-label="Zoom naar heel Nederland">NL</button><button type="button" id="kloc" title="Waar ben ik" aria-label="Toon mijn locatie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg></button></div>
       <div class="kleg" id="kleg"></div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="kwater" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="4 0 -3 0 0 4 0 -3 0 0 4 0 -3 0 0 0 0 0 1 0"/></filter></svg>
       <div class="khint" id="khint">Gebruik twee vingers om de kaart te bewegen</div>
       <div class="kmsg mute" id="kmsg">De windkaart is nog niet klaar. Hij wordt elke paar uur vernieuwd.</div>
     </div>
@@ -1010,8 +1013,8 @@ function kMarkers(){
   SPOTS.forEach(sp=>{if(!sp.own&&z<8.5)return;  // uitgezoomd: alleen je eigen spots, anders te druk
     const h=kHourIdx(sp.id),[la,lo]=LL[sp.id];
     const k=h?.k,st=h?status(sp,k,h.d):'low',ring=h&&!h.light?'#3b4a60':`var(--${st})`;
-    const nm=(sp.own&&z>=9)||z>=10.5?`<span class="n">${esc(sp.name.split(',')[0])}<em style="color:${h&&!h.light?'var(--dim)':st==='low'?'#cfd8e3':`var(--${st})`}">${h?(h.light?(st==='ok'?stext(sp,st,k,h.d):LBL[st]):'donker'):'geen verwachting'}</em></span>`:'';
-    kMarks.addLayer(L.marker([la,lo],{icon:kIcon(`<div class="ks${sp.own&&z>=9?'':' small'}"><span class="a" style="transform:rotate(${Math.round(h?.d??0)}deg)">${h?'<i></i>':''}</span><span class="c" style="${kwcs(k)};border-color:${ring}">${k==null?'–':Math.round(k)}${h?.g!=null&&z>=8.5?`<small>${Math.round(h.g)}</small>`:''}</span>${nm}</div>`),zIndexOffset:sp.own?1000:800,keyboard:false})
+    // geen namen bij de bolletjes (wens gebruiker 26 dec): de rand toont de status, tikken opent de spot
+    kMarks.addLayer(L.marker([la,lo],{icon:kIcon(`<div class="ks${sp.own&&z>=9?'':' small'}"><span class="a" style="transform:rotate(${Math.round(h?.d??0)}deg)">${h?'<i></i>':''}</span><span class="c" style="${kwcs(k)};border-color:${ring}">${k==null?'–':Math.round(k)}${h?.g!=null&&z>=8.5?`<small>${Math.round(h.g)}</small>`:''}</span></div>`),zIndexOffset:sp.own?1000:800,keyboard:false})
       .on('click',e=>{L.DomEvent.stop(e);location.hash='#spot-'+sp.id}))});
   if(kMe)kMarks.addLayer(kMe);
   if(kPin)kMarks.addLayer(kPin);
