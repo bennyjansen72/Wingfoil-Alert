@@ -1108,7 +1108,7 @@ addEventListener('resize',()=>{if(kShown)kTimeline()});
 // ---- router en verversen ----
 function route(keep){
   const h=location.hash.slice(1)||'nu',id=h.startsWith('spot-')?h.slice(5):'';let v=h,p=0;
-  if(id){p=OWN().findIndex(s=>s.id===id);v=p>=0||!SP[id]?'nu':'spot';p=Math.max(0,p);if(v==='spot')renderSpot(id)}  // Mijn spots: de veegpagina's; onbekende (weggehaalde) spot: naar Nu
+  if(id){p=OWN().findIndex(s=>s.id===id);v=p>=0||!SP[id]?'nu':'spot';p=Math.max(0,p);if(v==='spot'&&D)renderSpot(id)}  // Mijn spots: de veegpagina's; onbekende (weggehaalde) spot: naar Nu
   if(!['nu','spots','spot','kaart'].includes(v))v='nu';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   ['nu','spots','kaart'].forEach(t=>{const a=$('t-'+t);if((v===t)||(v==='spot'&&t==='spots'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
