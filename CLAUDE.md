@@ -66,6 +66,12 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - Percentage = aandeel uren waarin het model hooguit 3 kn ernaast zat, laatste 60 dagen, alleen uren met minstens 10 kn (gemeten of midden van de modellen). Alle modellen op dezelfde uren. `mid` = zelfde cijfer voor het midden van de modellen.
 - `rankModels()` in index.html sorteert de ranglijst bij "Modellen vergelijken" en de rijen van de uurtabel; de grafiek tekent het beste model dik. Zonder cijfers: oude volgorde.
 
+## Mooie Nel rekent met HARMONIE en AROME (26 dec, akkoord gebruiker)
+
+- `use` in `SPOTS` (index.html en alerts.py) en `USE` in fetch_data.py: altijd samen aanpassen. Daar geldt het gemiddelde van die twee in plaats van het midden van alle zes, ook op de kaart, in de vijf dagen, de piergrafiek-variant en de avondmelding ("x van 2 modellen eens").
+- Reden: vergeleken met Schiphol 85% goed tegen 46%. Van 61 uren met minstens 17 kn zag het midden van alle zes er geen, deze twee 29 (4 keer vals).
+- Na ongeveer twee dagen bestaan die modellen niet: dan tellen ECMWF, GFS en UKMO, die daar te weinig wind geven. Dat staat onder "Vijf dagen".
+
 ## Rasterpunt van de pier (26 dec)
 
 - Open-Meteo kiest standaard een rasterpunt op land. Voor de pier gaf dat te weinig wind (midden van de modellen 3,5 kn te laag, 43% goed); met `cell_selection=nearest` 0,3 kn te laag en 67% goed. Daarom haalt de app, `alerts.py` en `accuracy()` de pier apart op. Bij Den Helder was "nearest" juist slechter, dus de andere spots houden de standaard.

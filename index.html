@@ -295,7 +295,7 @@ nav.tabs svg{width:24px;height:24px}
       <h3>Meldingen op je telefoon</h3>
       <p class="small" style="margin:10px 0 0">Je krijgt een pushbericht, ook als de app dicht is:</p>
       <ul class="small">
-        <li><b>Om 18:00 de avond ervoor</b>, als het morgen bij daglicht minstens 2 uur achter elkaar top of oké is bij een van jouw spots. Op basis van het midden van de zes modellen, met hoeveel modellen het eens zijn.</li>
+        <li><b>Om 18:00 de avond ervoor</b>, als het morgen bij daglicht minstens 2 uur achter elkaar top of oké is bij een van jouw spots. Op basis van het midden van de zes modellen (Mooie Nel: HARMONIE en AROME, die zijn daar het nauwkeurigst), met hoeveel modellen het eens zijn.</li>
         <li><b>Live</b>, als het nu goed is: bij de pier 30 minuten lang, bij de andere spots twee metingen achter elkaar van het KNMI-station. Alleen overdag, per spot hooguit één keer per dag.</li>
       </ul>
       <p class="mute small" style="margin:0">Geen melding bij pro's only, offshore of een richting die niet ideaal is. Installeer de gratis app <b>ntfy</b> (App Store), tik op + en abonneer je op het onderwerp hieronder.</p>
@@ -347,7 +347,7 @@ nav.tabs svg{width:24px;height:24px}
     <details class="card khow"><summary>Zo lees je de kaart</summary><ul>
       <li><b>Kleuren</b>: de verwachte gemiddelde wind (of de stoten) in knopen, dezelfde kleuren als in de rest van de app. Bij <b>Wingbaar</b>: groen is 16 tot 28 kn, paars pro's only, rood te hard. De richtingregels per spot zie je aan de rand van de spotbolletjes.</li>
       <li><b>Bewegende strepen</b>: zo stroomt de wind. Snelle strepen is veel wind. Zet ze uit met "Stroming".</li>
-      <li><b>Bolletjes met naam</b>: je spots. Het getal is de verwachte wind (midden van zes modellen) op het gekozen uur, het kleine getal de stoten, de witte punt wijst waar de wind naartoe waait. De rand kleurt volgens jouw alert.</li>
+      <li><b>Bolletjes met naam</b>: je spots. Het getal is de verwachte wind (midden van zes modellen, bij Mooie Nel van HARMONIE en AROME) op het gekozen uur, het kleine getal de stoten, de witte punt wijst waar de wind naartoe waait. De rand kleurt volgens jouw alert.</li>
       <li><b>Kleine bolletjes</b> (alleen bij Nu): wat de KNMI-stations nu meten. Het witte bolletje is de pier van IJmuiden (Rijkswaterstaat). Het streepje wijst met de wind mee.</li>
       <li>Rond je spots rekent de kaart met een fijn raster (ongeveer 4 km), daarbuiten met een grover raster (ongeveer 15 km). Na ongeveer twee dagen gaat HARMONIE over in het Europese model.</li>
     </ul><p class="tiny mute" style="margin:10px 0 0">Bronnen: KNMI HARMONIE via <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0). Metingen: KNMI via <a href="https://www.buienradar.nl">Buienradar</a> en Rijkswaterstaat. Ondergrond: PDOK BRT-Achtergrondkaart, Kadaster (CC BY 4.0).</p></details>
@@ -435,6 +435,7 @@ const MODELS={knmi_harmonie_arome_netherlands:['HARMONIE','KNMI, 2 km','#b9a2ff'
 // korte namen voor de smalle eerste kolom van de uurtabel (volledige namen staan erboven)
 const MSHORT={knmi_harmonie_arome_netherlands:'HARM',icon_d2:'ICON',meteofrance_arome_france_hd:'AROME',ecmwf_ifs025:'ECMWF',gfs_seamless:'GFS',ukmo_seamless:'UKMO'};
 const MK=OMM;
+const useTxt=sp=>sp.use.map(m=>MODELS[m][0]).join(' en ');
 // nauwkeurigheid bij een spot: per model [% goed, gemiddelde afwijking, te hoog/te laag], en de modellen van beste naar minste
 const accOf=id=>(D.acc?.spots||{})[id]||null;
 const rankModels=A=>MK.map((m,j)=>[m,j]).sort(([a,i],[b,k])=>{const x=A?.m[a],y=A?.m[b];return!x||!y?(y?1:0)-(x?1:0)||i-k:y[0]-x[0]||x[1]-y[1]||i-k});
@@ -444,7 +445,7 @@ const SPOTS=[
  {id:'ijmuiden',name:'IJmuiden Havenhoofd Zuid',area:'Noordzee · IJmuiden en Wijk aan Zee',own:1,min:16,max:28,top:[[315,22.5],[180,247.5]],ok:[[247.5,315]],off:[[30,165]],side:1,live:'pier',
   launch:d=>inArc(d,315,22.5)?'Opstappen in IJmuiden':inArc(d,180,247.5)?'Opstappen bij de Noordpier Wijk aan Zee':inArc(d,247.5,315)?'Onshore: IJmuiden of Wijk aan Zee, allebei niet ideaal':'Geen goede opstapplek bij deze richting',
   info:[['Meetpunt','Rijkswaterstaat, IJmuiden havenhoofd zuid. Elke 10 minuten gemiddelde wind, stoten en richting.'],['Jouw alert','16 tot 28 kn. Boven 28 kn pro\'s only.'],['Opstappen','NW tot N/NO: IJmuiden. Z tot W/ZW: Noordpier Wijk aan Zee.'],['Onshore','W/ZW tot NW: oké, bij 16 tot 18 kn niet top.'],['Offshore','30° tot 165° (NO tot ZZO): no go. Side-off rond NNO en Z: blijf dicht bij de kust.'],['Golven','Golfboei IJmuiden Munitiestort 2.']]},
- {id:'mooienel',name:'Mooie Nel',area:'Haarlem · Spaarne',own:1,link:['https://www.windguru.cz/station/1264','Gemeten wind bij de jachthaven','Windguru'],min:17,max:30,top:[[0,225]],ok:[],off:[],live:'mn',
+ {id:'mooienel',use:['knmi_harmonie_arome_netherlands','meteofrance_arome_france_hd'],name:'Mooie Nel',area:'Haarlem · Spaarne',own:1,link:['https://www.windguru.cz/station/1264','Gemeten wind bij de jachthaven','Windguru'],min:17,max:30,top:[[0,225]],ok:[],off:[],live:'mn',
   launch:d=>inArc(d,0,180)?'Opstappen bij Dynamique of de jachthaven':inArc(d,180,225)?'Opstappen bij Dynamique':'Geen vaste opstapplek bij deze richting',
   info:[['Jouw alert','17 tot 30 kn gemiddeld. Boven 30 kn pro\'s only.'],['Opstappen','N tot ZW bij Dynamique, N tot Z bij de jachthaven.'],['Meting','KNMI Schiphol (wind, stoten en richting). Het Windguru-station van de Haarlemsche Jachtclub staat koppelen aan andere apps niet toe: <a href="https://www.windguru.cz/station/1264">bekijk het op Windguru</a>.']]},
  {id:'ijburg',name:'IJburg, Blijburg',area:'Amsterdam · IJmeer',min:16,max:28,top:[[270,90]],ok:[[200,270]],off:[],
@@ -486,7 +487,7 @@ function stext(sp,s,kn,d){
 const q=(root,k)=>root.querySelector(`[data-k="${k}"]`);
 // vijf dagen, modellen, uurtabel en spotinfo: op elke spotpagina gelijk
 const detailHTML=withMap=>`    <div class="card sec" style="margin-top:6px">
-      <div class="between"><h3>Vijf dagen</h3><span class="mute tiny">overdag, midden van de modellen</span></div>
+      <div class="between"><h3>Vijf dagen</h3><span class="mute tiny" data-k="days5s">overdag, midden van de modellen</span></div>
       <div class="small" data-k="best" style="margin-top:6px"></div>
       <div class="days5" data-k="days5"></div>
       <div class="mute tiny" data-k="days5n" style="margin-top:10px"></div>
@@ -554,6 +555,8 @@ const circMean=a=>{a=a.filter(v=>v!=null);if(!a.length)return null;let x=0,y=0;a
 function fc(id){
   if(!D.spots[id])return[];
   const S=D.spots[id],t0=new Date(S.t0),n=S.m[MK[0]][0].length,hrs=[];
+  // sp.use: bij deze spot rekent de verwachting alleen met deze modellen; zijn die er niet (na ongeveer twee dagen), dan met alle
+  const use=SP[id].use,U=(a,ok)=>ok?a.filter((_,j)=>use.includes(MK[j])):a;
   const sun=S.sun[0].map((r,i)=>[new Date(r),new Date(S.sun[1][i])]);
   for(let i=0;i<n;i++){
     const t=new Date(t0.getTime()+i*3600e3);
@@ -562,7 +565,8 @@ function fc(id){
     const gs=MK.map((m,j)=>{const g=S.m[m][1][i];return g!=null&&ks[j]!=null&&g<ks[j]?ks[j]:g});
     const day=sun.find(([a,b])=>a.toDateString()===t.toDateString());
     const light=day?t.getTime()>=day[0].getTime()-1800e3&&t.getTime()<=day[1].getTime()+1800e3:false;
-    hrs.push({i,t,ks,gs,ds,k:median(ks),g:median(gs),d:circMean(ds),light,wx:S.wx.map(a=>a[i])});
+    const own=!!use&&ks.some((v,j)=>v!=null&&use.includes(MK[j])),pk=a=>{const b=U(a,own);return b.some(v=>v!=null)?b:a};
+    hrs.push({i,t,ks,gs,ds,k:median(pk(ks)),g:median(pk(gs)),d:circMean(pk(ds)),light,wx:S.wx.map(a=>a[i])});
   }
   return hrs;
 }
@@ -603,7 +607,7 @@ function days5(sp,hrs,inCard){
     const tv=d.h.map(h=>h.wx[0]).filter(v=>v!=null),hi=tv.length?Math.round(Math.max(...tv)):null,lo=tv.length?Math.round(Math.min(...tv)):null;
     const tag=inCard?'span':'button';
     return`<${tag}${inCard?'':' type="button"'} class="d5${nm<=3?' unc':''}" data-day="${d.k}" aria-label="${dn}: tot ${kn} knopen, ${LBL[best]}${hi==null?'':`, ${lo===hi?'':lo+' tot '}${hi} graden`}. Toon de uren."><span class="dn">${dn}</span>${wxIcon(wxKind(mid.wx[2]),24)}<span class="tp">${hi==null?'–':hi+'°'}${hi==null||lo===hi?'':`<small>${lo}°</small>`}</span><span class="kn" style="${wcs(kn)}">${kn}</span><span class="gu">stoten ${gu??'–'}</span><span class="dir">${arrowSvg(hm.d,16,'#f3f7fc')}${dname(hm.d)}</span><span class="chip c-${best}">${SHORT[best]}</span><span class="hr">${run?runTxt(run)+' uur':'&nbsp;'}</span></${tag}>`}).join('');
-  return{html,note:(days.length?'Gekleurd vak: de hardste wind van de dag in knopen, kleur en label volgens jouw alert. Temperatuur: de hoogste overdag, met klein erachter de laagste. Tik op een dag voor de uren.':'Verwachting niet beschikbaar.')+(few?' Na twee dagen rekenen alleen ECMWF, GFS en UKMO nog mee (omrande dagen): de fijnmazige modellen kijken niet zo ver vooruit, dus minder zeker.':'')};
+  return{html,note:(days.length?'Gekleurd vak: de hardste wind van de dag in knopen, kleur en label volgens jouw alert. Temperatuur: de hoogste overdag, met klein erachter de laagste. Tik op een dag voor de uren.':'Verwachting niet beschikbaar.')+(few?' Na twee dagen rekenen alleen ECMWF, GFS en UKMO nog mee (omrande dagen): de fijnmazige modellen kijken niet zo ver vooruit, dus minder zeker.'+(sp.use?' Bij deze spot geven die drie meestal te weinig wind.':''):'')};
 }
 function jumpDay(k,root){const mt=root?.querySelector('.mt'),th=mt?.querySelector(`th.day[data-day="${k}"]`);
   if(th&&mt){const rn=mt.querySelector('th.rn');mt.scrollTo({left:th.offsetLeft-(rn?rn.offsetWidth:0),behavior:'smooth'})}
@@ -819,11 +823,11 @@ function renderSpot(id){
 function renderDetail(sp,root,hrs){
   const $q=k=>q(root,k);
   $q('best').textContent=bestWindow(sp,hrs);
-  {const D5=days5(sp,hrs);$q('days5').innerHTML=D5.html;$q('days5n').textContent=D5.note}
+  {const D5=days5(sp,hrs);$q('days5').innerHTML=D5.html;$q('days5n').textContent=D5.note;$q('days5s').textContent='overdag, '+(sp.use?useTxt(sp):'midden van de modellen')}
   const A=accOf(sp.id),RK=rankModels(A),dec=v=>v.toFixed(1).replace('.',',');
   $q('mleg').innerHTML=!A?`<div class="legend">${RK.map(([m])=>`<span><i style="background:${MODELS[m][2]}"></i>${MODELS[m][0]} <span style="color:var(--dim)">${MODELS[m][1]}</span></span>`).join('')}</div>`:
     `<div class="mute tiny" style="margin-top:8px">Nauwkeurigste model bovenaan</div><ol class="rank">${RK.map(([m],n)=>{const a=A.m[m];return`<li><b class="rk">${a?n+1:'–'}</b><i style="background:${MODELS[m][2]}"></i><div class="rn2"><div>${MODELS[m][0]} <span class="tiny" style="color:var(--dim)">${MODELS[m][1]}</span></div>${a?`<div class="rbar"><span style="width:${a[0]}%;background:${MODELS[m][2]}"></span></div><div class="mute tiny">gemiddeld ${dec(a[1])} kn ernaast${Math.abs(a[2])>=1?`, vaak te ${a[2]>0?'hoog':'laag'}`:''}</div>`:'<div class="mute tiny">nog geen vergelijking</div>'}</div><b class="rpc">${a?a[0]+'%':''}</b></li>`}).join('')}</ol>
-    <div class="mute tiny" style="margin-bottom:12px">Het percentage: hoe vaak de verwachting van een dag eerder hooguit 3 knopen naast de meting van ${esc(A.st)} zat. Laatste ${D.acc.days} dagen, ${A.n} uren met minstens 10 knopen wind.${A.mid?` Het midden van alle modellen samen haalt ${A.mid[0]}%: daarmee rekent de app.`:''}</div>`;
+    <div class="mute tiny" style="margin-bottom:12px">Het percentage: hoe vaak de verwachting van een dag eerder hooguit 3 knopen naast de meting van ${esc(A.st)} zat. Laatste ${D.acc.days} dagen, ${A.n} uren met minstens 10 knopen wind.${A.mid?` ${sp.use?`Bij deze spot rekent de app alleen met ${useTxt(sp)}: hun gemiddelde`:'De app rekent met het midden van alle modellen: dat'} haalt ${A.mid[0]}%.`:''}</div>`;
   // grafiek met alle modellen
   const svg=$q('mchart');
   const draw=()=>{const w=svg.clientWidth||600,h=230,pl=28,pr=12,pt=12,pb=28,n=hrs.length;if(n<2){svg.innerHTML='';return}
@@ -846,7 +850,7 @@ function renderDetail(sp,root,hrs){
   const cols=hrs.filter(h=>h.light);const days=[];cols.forEach(h=>{const k=h.t.toDateString();if(!days.length||days[days.length-1][0]!==k)days.push([k,h.t,0]);days[days.length-1][2]++});
   let t='<thead><tr><th class="rn"></th>'+days.map(([k,d,n])=>`<th class="day" colspan="${n}" data-day="${k}">${d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'short'})}</th>`).join('')+'</tr><tr><th class="rn" style="font-weight:500;color:var(--mute)">uur</th>'+cols.map(h=>`<th>${hh(h.t)}</th>`).join('')+'</tr></thead><tbody>';
   t+='<tr><th class="rn">Alert</th>'+cols.map(h=>{const s=status(sp,h.k,h.d);return`<td class="st c-${s}" title="${LBL[s]}"></td>`}).join('')+'</tr>';
-  t+='<tr><th class="rn">Midden<small>modellen</small></th>'+cols.map(h=>`<td class="c" style="${wcs(h.k)}">${Math.round(h.k)}<small>${h.g==null?'':Math.round(h.g)}</small></td>`).join('')+'</tr>';
+  t+=`<tr><th class="rn">Midden<small>${sp.use?sp.use.map(m=>MSHORT[m]).join('+'):'modellen'}</small></th>`+cols.map(h=>`<td class="c" style="${wcs(h.k)}">${Math.round(h.k)}<small>${h.g==null?'':Math.round(h.g)}</small></td>`).join('')+'</tr>';
   t+='<tr><th class="rn">Richting</th>'+cols.map(h=>`<td class="ar">${arrowSvg(h.d,20,'#f3f7fc')}<span class="tiny mute">${dname(h.d)}</span></td>`).join('')+'</tr>';
   t+='<tr class="sep"><th class="rn"></th><td colspan="'+cols.length+'"></td></tr>';
   RK.forEach(([m,j])=>{t+=`<tr><th class="rn" title="${MODELS[m][0]}"><i style="background:${MODELS[m][2]}"></i>${MSHORT[m]||MODELS[m][0]}${A?.m[m]?`<small>${A.m[m][0]}%</small>`:''}</th>`+cols.map(h=>{const v=h.ks[j],g=h.gs[j];return v==null?'<td class="c e">–</td>':`<td class="c" style="${wcs(v)}">${Math.round(v)}<small>${g==null?'':Math.round(g)}</small></td>`}).join('')+'</tr>'});
@@ -1062,7 +1066,7 @@ function kPickAt(la,lo,o={}){
   if(o.st&&mt===mNow)meas=`<div class="small" style="margin-top:8px"><b>Nu gemeten</b>: ${o.st[3]} kn, stoten ${o.st[4]??'–'} kn, ${dname(o.st[5])}${o.st[9]?` <span class="mute">(${hm(o.st[9])})</span>`:''}</div>`;
   if(o.pier&&mt===mNow)meas=`<div class="small" style="margin-top:8px"><b>Nu gemeten</b>: ${Math.round(PL[1])} kn, stoten ${PL[2]==null?'–':Math.round(PL[2])} kn, ${dname(PL[3])} <span class="mute">(${PL[0]})</span></div>`;
   let spl='';
-  if(near){const h=kHourIdx(near.id);if(h){const st=status(near,h.k,h.d);spl=`<div class="row" style="margin-top:8px"><span class="chip c-${h.light?st:'low'}">${h.light?stext(near,st,h.k,h.d):'Donker'}</span><span class="small mute">zes modellen: ${Math.round(h.k)} kn, stoten ${h.g==null?'–':Math.round(h.g)}</span></div>`}}
+  if(near){const h=kHourIdx(near.id);if(h){const st=status(near,h.k,h.d);spl=`<div class="row" style="margin-top:8px"><span class="chip c-${h.light?st:'low'}">${h.light?stext(near,st,h.k,h.d):'Donker'}</span><span class="small mute">${near.use?useTxt(near):'zes modellen'}: ${Math.round(h.k)} kn, stoten ${h.g==null?'–':Math.round(h.g)}</span></div>`}}
   const gusty=p.g===p.g&&p.s===p.s&&p.g-p.s>=10;
   $('kpick').innerHTML=`<div class="between"><div><h3>${esc(title)}</h3><div class="mute tiny">${esc(sub)}</div></div>${near?`<a class="kbtn" style="text-decoration:none" href="#spot-${near.id}">Open spot</a>`:''}</div>
    <div class="kvals"><div><b style="color:${wc(p.s)}">${p.s===p.s?Math.round(p.s):'–'}</b><span>kn wind</span></div><div><b>${p.g===p.g?Math.round(p.g):'–'}</b><span>kn stoten</span></div><div><b style="display:flex;justify-content:center;gap:4px;align-items:center">${arrowSvg(p.d,18,'#f3f7fc').replace('margin:auto','margin:0')}${dname(p.d)}</b><span>richting</span></div><div><b style="color:${p.th?'#e040fb':p.r>=0.1?'#5aa9ff':'inherit'}">${p.th?'⚡':p.r===p.r?(p.r<0.1?'droog':p.r.toFixed(1).replace('.',',')):'–'}</b><span>${p.th?'onweer':p.r>=0.1?'mm regen':'regen'}</span></div></div>
