@@ -60,7 +60,7 @@ SPOTS = [
     dict(id="mooienel", name="Mooie Nel", short="Mooie Nel", lat=52.4045, lon=4.674, min=17, max=30,
          top=[(0, 225)], ok=[], off=[], live="Schiphol", launch=launch_mn),
     dict(id="uitgeestermeer", name="Uitgeestermeer", short="Uitgeestermeer", lat=52.52, lon=4.715, min=16, max=28,
-         top=[(247.5, 112.5)], ok=[], off=[]),
+         top=[(247.5, 112.5)], ok=[], off=[], live="Berkhout"),
     dict(id="amstelmeer", name="Amstelmeer, Lutjestrand", short="Amstelmeer", lat=52.885, lon=4.915, min=16, max=28,
          top=[(236, 326)], ok=[], off=[]),
 ]
@@ -277,8 +277,8 @@ def check_station(sp, now, S, stations):
         return False
     if sp.get("live") == "pier":
         name = "IJmuiden"
-    elif sp.get("live") == "Schiphol":
-        name = "Schiphol"
+    elif sp.get("live"):  # vast station, net als in de app
+        name = sp["live"]
     else:  # dichtstbijzijnde station, zelfde formule als de app
         name = min(stations, key=lambda s: math.hypot(s["lat"] - sp["lat"], (s["lon"] - sp["lon"]) * 0.61))["name"]
     s = next((x for x in stations if x["name"] == name), None)
