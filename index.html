@@ -27,10 +27,25 @@ body{background:transparent;padding-bottom:calc(84px + env(safe-area-inset-botto
 body::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none;transform:translateZ(0);
  background:linear-gradient(180deg,rgba(7,20,37,0) 0%,rgba(7,20,37,0) 52%,rgba(7,20,37,.42) 70%,rgba(7,20,37,.8) 100%),url("bg.jpg") 50% 0%/cover no-repeat}
 @media(min-width:760px){body::before{background:linear-gradient(180deg,rgba(7,20,37,0) 0%,rgba(7,20,37,0) 55%,rgba(7,20,37,.55) 80%,rgba(7,20,37,.85) 100%),url("bg-wide.jpg") 50% 40%/cover no-repeat}}
-body[data-photo=mooienel]::before{background-image:linear-gradient(180deg,rgba(7,20,37,.3) 0%,rgba(7,20,37,0) 16%,rgba(7,20,37,0) 50%,rgba(7,20,37,.5) 68%,rgba(7,20,37,.82) 100%),url("bg-mooienel.jpg")}
-@media(min-width:760px){body[data-photo=mooienel]::before{background-image:linear-gradient(180deg,rgba(7,20,37,.3) 0%,rgba(7,20,37,0) 16%,rgba(7,20,37,0) 50%,rgba(7,20,37,.55) 80%,rgba(7,20,37,.85) 100%),url("bg-mooienel-wide.jpg");background-position:0 0,64% 50%}}
-@media(min-width:760px) and (min-aspect-ratio:5/4){body[data-photo=mooienel]::before{background-size:100% 100%,max(115vw,172vh) auto;background-position:0 0,0 30%}}
-@media(max-width:759px) and (max-height:740px){body[data-photo=mooienel]::before{background-position:0 0,50% 75%}}
+/* spotpagina's naast elkaar: veeg van spot naar spot. Elke pagina heeft een eigen foto en scrolt zelf. */
+#v-nu.on{position:fixed;inset:0}
+.pager{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.pager::-webkit-scrollbar{display:none}
+.page{position:relative;flex:0 0 100%;height:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always}
+.pscroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+.pbg{position:absolute;inset:0;background-image:linear-gradient(180deg,rgba(7,20,37,var(--t,.3)) 0%,rgba(7,20,37,0) 16%,rgba(7,20,37,0) 50%,rgba(7,20,37,var(--m,.5)) 68%,rgba(7,20,37,.82) 100%),var(--ph);background-size:100% 100%,cover;background-position:0 0,50% 0;background-repeat:no-repeat}
+.ph-ijmuiden{--t:0;--ph:url("bg.jpg")}.ph-mooienel{--ph:url("bg-mooienel.jpg")}.ph-uitgeestermeer{--ph:url("bg-uitgeestermeer.jpg")}.ph-amstelmeer{--m:.68;--ph:url("bg-amstelmeer.jpg")}
+@media(max-width:759px) and (max-height:740px){.ph-mooienel{background-position:0 0,50% 75%}.ph-uitgeestermeer{background-position:0 0,50% 35%}.ph-amstelmeer{background-position:0 0,50% 60%}}
+@media(min-width:760px){.ph-ijmuiden{--ph:url("bg-wide.jpg");background-position:0 0,50% 40%}.ph-mooienel{--ph:url("bg-mooienel-wide.jpg");background-position:0 0,64% 50%}.ph-uitgeestermeer{--ph:url("bg-uitgeestermeer-wide.jpg");background-position:0 0,64% 50%}.ph-amstelmeer{--ph:url("bg-amstelmeer-wide.jpg");background-position:0 0,72% 50%}}
+@media(min-width:760px) and (min-aspect-ratio:5/4){.ph-mooienel{background-size:100% 100%,max(115vw,172vh) auto;background-position:0 0,0 30%}.ph-uitgeestermeer{background-position:0 0,0 30%}.ph-amstelmeer{background-position:0 0,40% 50%}}
+.dots{display:flex;margin:0 0 0 -7px}
+.dots button{border:0;background:none;padding:9px 4px;cursor:pointer;line-height:0}
+.dots i{display:block;width:8px;height:8px;border-radius:4px;background:currentColor;opacity:.5}
+.dots [aria-current] i{width:24px;opacity:1}
+.parrow{display:none;position:absolute;top:44%;z-index:3;width:48px;height:48px;border:0;border-radius:50%;background:rgba(7,20,37,.6);cursor:pointer;place-items:center}
+.parrow:disabled{opacity:0;pointer-events:none}
+@media(min-width:760px) and (hover:hover){.parrow{display:grid}}
+#pprev{left:14px}#pnext{right:14px}
 .card,.spot,.mini{backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 14px 34px rgba(3,10,20,.25)}
 a{color:var(--acc)}
 h1,h2,h3{margin:0;line-height:1.08;font-weight:700}
@@ -50,12 +65,12 @@ button{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .view{display:none}.view.on{display:block}
 /* hero */
-.hero{position:relative;min-height:max(560px,calc(100svh - 72px - env(safe-area-inset-bottom,0px)));display:flex;flex-direction:column;padding-top:max(14px,env(safe-area-inset-top,0px))}
+.hero{overflow-x:clip;position:relative;min-height:max(560px,calc(100svh - 72px - env(safe-area-inset-bottom,0px)));display:flex;flex-direction:column;padding-top:max(14px,env(safe-area-inset-top,0px))}
 @media(min-width:760px){.hero{min-height:min(calc(100vh - 80px),820px)}}
 .hero .wrap{position:relative;z-index:1;width:100%;flex:1;display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0 4px;color:#07142a;text-shadow:0 0 14px rgba(255,255,255,.55)}
-.top.lt{color:#fff;text-shadow:0 1px 8px rgba(7,20,37,.7)}.top.lt .upd{color:#fff}.top.lt .back{background:rgba(7,20,37,.5);text-shadow:none}
-.top .brand span{color:#0f5fae}
+.top.lt{color:#fff;text-shadow:0 1px 8px rgba(7,20,37,.7)}.top.lt .upd{color:#fff}.top.lt .brand span{color:#9ad8ff}
+.top:not(.lt) .brand span{color:#0f5fae}
 .brand{font-weight:800;font-size:20px;letter-spacing:.01em}
 .brand span{color:var(--acc)}
 .upd{font-size:13px;color:#22364f;text-align:right;font-weight:500}
@@ -73,6 +88,7 @@ button{font:inherit;color:inherit}
 .fact{background:rgba(7,20,37,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px;padding:10px 12px}
 .fact b{display:block;font-size:24px;font-weight:700;line-height:1.15;white-space:nowrap}
 .fact b small{font-size:14px;font-weight:600;color:var(--mute);margin-left:5px}
+.facts .fact{padding:10px}.facts .fact b small{font-size:13px;margin-left:4px}
 .fact span{font-size:13px;color:var(--mute)}
 .buoy .wbox{display:flex;justify-content:space-between;gap:8px;margin-top:4px}
 .buoy b{font-size:21px}
@@ -113,7 +129,7 @@ button{font:inherit;color:inherit}
 /* charts */
 svg text{font-family:var(--f);font-size:12px;fill:var(--mute)}
 .chart{width:100%;display:block}
-#pchart{touch-action:pan-y;cursor:crosshair}
+.pchart{touch-action:pan-y;cursor:crosshair}
 .pread{min-height:20px;font-size:13px;line-height:20px;color:var(--mute);margin-bottom:4px}.pread b{color:var(--ink)}
 .legend svg{display:inline-block;margin-right:6px;vertical-align:1px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
@@ -151,7 +167,7 @@ svg text{font-family:var(--f);font-size:12px;fill:var(--mute)}
 .kv dt{color:var(--mute);font-size:14px}.kv dd{margin:0}
 .legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.mt{overflow-x:auto;margin-top:10px;-webkit-overflow-scrolling:touch}
+.mt{overscroll-behavior-x:contain;overflow-x:auto;margin-top:10px;-webkit-overflow-scrolling:touch}
 table.m{border-collapse:separate;border-spacing:2px;font-variant-numeric:tabular-nums}
 table.m th,table.m td{padding:0;text-align:center;font-size:13px}
 table.m thead th{color:var(--mute);font-weight:500;font-size:12px;height:22px}
@@ -251,42 +267,11 @@ nav.tabs svg{width:24px;height:24px}
 </head>
 <body>
 
-<!-- NU -->
+<!-- NU: de pagina's van Mijn spots naast elkaar, gevuld door pageHTML() -->
 <section class="view" id="v-nu">
-  <div class="hero">
-    
-    <div class="wrap">
-      <div class="top"><div class="brand">Wing<span>foil</span> Alert</div><div class="upd" id="upd">Laden…</div></div>
-      <div class="hdata">
-        <div class="place">IJmuiden Havenhoofd Zuid</div>
-        <div class="bigrow"><div class="big" id="kn">–<small>kn</small></div><div class="pchips" id="pchips"></div></div>
-        <div class="facts">
-          <div class="fact"><span>Stoten</span><b id="gu">–</b></div>
-          <div class="fact"><span>Richting</span><b id="dr">–</b></div>
-          <div class="fact"><span>Temperatuur</span><b id="air">–</b></div>
-        </div>
-        <div class="fact buoy"><span id="wtit">Golfboei IJmuiden en zeewater</span><div class="wbox" id="wbox"></div></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="wrap">
-    <div class="card" style="margin-top:4px">
-      <div class="between"><h3>Pier vandaag</h3><span class="mute tiny" id="pnote">links gemeten, rechts verwacht</span></div>
-      <div class="pgrid" style="margin-top:8px">
-        <div><div id="pmap"></div><div class="legend smleg"><span><i style="background:var(--top)"></i>top</span><span><i style="background:var(--ok)"></i>oké</span><span><i style="background:var(--no)"></i>offshore, no go</span><span><i style="background:var(--acc)"></i>opstapplek (groen: nu goed)</span><span>pijl: wind nu</span></div></div>
-        <div><div class="pread" id="pread" aria-live="polite"></div><svg class="chart" id="pchart" height="230" role="img" aria-label="Wind bij de pier: links gemeten, rechts de verwachting voor de rest van vandaag"></svg>
-          <div class="legend smleg"><span><svg width="22" height="8" aria-hidden="true"><path d="M1 4H21" stroke="#f3f7fc" stroke-width="3"/></svg>wind</span><span><svg width="22" height="8" aria-hidden="true"><path d="M1 4H21" stroke="#6cc5ff" stroke-width="2"/></svg>stoten</span><span>pijltjes: richting</span><span>gestippeld: verwacht, midden van de modellen</span></div></div>
-      </div>
-    </div>
-    <div class="tiles">
-      <div class="card"><div class="mute small">Weer aan de kust</div><div id="wxbox" style="margin-top:8px"></div></div>
-    </div>
-
-    <div class="sec between"><h2>Mijn spots</h2><a class="mute small" href="#spots">Alle spots</a></div>
-    <div class="spots" id="myspots" style="margin-top:12px"></div>
-    <p class="note" id="srcnote"></p>
-  </div>
+  <div class="pager" id="pager"></div>
+  <button type="button" class="parrow" id="pprev" aria-label="Vorige spot"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
+  <button type="button" class="parrow" id="pnext" aria-label="Volgende spot"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4L14 10L8 16" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
 </section>
 
 <!-- SPOTS -->
@@ -313,61 +298,14 @@ nav.tabs svg{width:24px;height:24px}
 
 <!-- SPOT DETAIL -->
 <section class="view" id="v-spot">
-  <!-- spot met eigen foto (photo in SPOTS): zelfde opbouw als het openingsscherm -->
-  <div class="hero" id="hhero" hidden>
-    <div class="wrap">
-      <div class="top lt"><a class="back" href="#nu" id="hback"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Terug</a><div class="upd" id="hupd"></div></div>
-      <div class="hdata">
-        <div class="place" id="hname"></div>
-        <div class="bigrow"><div class="big" id="hkn">–<small>kn</small></div><div class="pchips" id="hchips"></div></div>
-        <div class="facts">
-          <div class="fact"><span>Stoten</span><b id="hgu">–</b></div>
-          <div class="fact"><span>Richting</span><b id="hdr">–</b></div>
-          <div class="fact"><span>Temperatuur</span><b id="hair">–</b></div>
-        </div>
-        <div class="fact buoy"><span id="htit"></span><div class="wbox" id="hbox"></div></div>
-      </div>
-    </div>
-  </div>
-  <div class="wrap" id="hday" hidden>
-    <div class="card" style="margin-top:4px">
-      <div class="between"><h3 id="hdayt"></h3><span class="mute tiny" id="hnote"></span></div>
-      <div class="pgrid" style="margin-top:8px">
-        <div><div id="hmap"></div><div class="legend smleg"><span><i style="background:var(--top)"></i>top</span><span><i style="background:var(--ok)"></i>oké</span><span><i style="background:var(--no)"></i>offshore, no go</span><span><i style="background:var(--acc)"></i>opstapplek (groen: nu goed)</span><span>pijl: wind nu</span></div></div>
-        <div><div class="pread" id="hread" aria-live="polite"></div><svg class="chart" id="hchart" height="230" role="img" aria-label="Wind: links gemeten, rechts de verwachting voor de rest van vandaag"></svg>
-          <div class="legend smleg"><span><svg width="22" height="8" aria-hidden="true"><path d="M1 4H21" stroke="#f3f7fc" stroke-width="3"/></svg>wind</span><span><svg width="22" height="8" aria-hidden="true"><path d="M1 4H21" stroke="#6cc5ff" stroke-width="2"/></svg>stoten</span><span>pijltjes: richting</span><span>gestippeld: verwacht, midden van de modellen</span></div></div>
-      </div>
-    </div>
-    <div class="tiles"><div class="card"><div class="mute small">Weer nu</div><div id="hwx" style="margin-top:8px"></div></div></div>
-  </div>
-  <div class="dhead" id="sdhead"><div class="wrap">
+  <div class="dhead"><div class="wrap">
     <a class="back" href="#spots" id="backlink"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Terug</a>
     <div class="between" style="margin-top:14px"><div><h2 id="sname"></h2><div class="mute" id="sarea"></div></div><div id="schip"></div></div>
     <div class="row" style="margin-top:14px;gap:18px" id="slive"></div>
     <div class="small" id="slaunch" style="margin-top:6px"></div>
     <div class="small" id="swater" style="margin-top:8px"></div>
   </div></div>
-  <div class="wrap">
-    <div class="card sec" style="margin-top:6px">
-      <div class="between"><h3>Vijf dagen</h3><span class="mute tiny">overdag, midden van de modellen</span></div>
-      <div class="days5" id="days5"></div>
-      <div class="mute tiny" id="days5n" style="margin-top:10px"></div>
-    </div>
-    <div class="card sec">
-      <div class="between"><h3>Modellen vergelijken</h3><span class="mute tiny">wind in knopen, komende dagen</span></div>
-      <div class="legend" id="mleg"></div>
-      <svg class="chart" id="mchart" height="230"></svg>
-      <div class="agree small" id="agree"></div>
-    </div>
-    <div class="card sec">
-      <div class="between" id="uurkaart"><h3>Per uur, overdag</h3></div><div class="small" style="margin-top:8px"><span class="sample" style="background:#8fd0ff;color:#0b1d33">8<small>13</small></span>In elk vak: groot de gemiddelde wind, klein de stoten, allebei in knopen.</div>
-      <div class="mt"><table class="m" id="mtable"></table></div>
-    </div>
-    <div class="tiles sec">
-      <div class="card" id="smapcard"><h3 style="margin-bottom:10px">Spotkaart</h3><div id="smap"></div><div class="legend smleg"><span><i style="background:var(--top)"></i>top</span><span><i style="background:var(--ok)"></i>oké</span><span><i style="background:var(--no)"></i>offshore, no go</span><span><i style="background:var(--acc)"></i>opstapplek (groen: nu goed)</span><span>pijl: wind nu</span></div></div>
-      <div class="card"><h3 style="margin-bottom:10px">Spotinfo</h3><dl class="kv" id="sinfo"></dl></div>
-    </div>
-  </div>
+  <div class="wrap" id="sdetail"></div>
 </section>
 
 <!-- KAART -->
@@ -449,8 +387,8 @@ async function loadAll(){
   if(!X.pierFallback&&ij&&Date.now()-new Date(X.pierTime)>60*60e3&&new Date(ij[9])>new Date(X.pierTime)){
     X.pierLast=X.pier[X.pier.length-1][0];X.now=[hm(ij[9]),ij[3],ij[4],ij[5],new Date(ij[9]).getTime()];X.pierTime=ij[9];X.pierFallback=1}
   X.water=lv.status==='fulfilled'?(lv.value.water||{}):{};
-  // KNMI Schiphol van de laatste 24 uur (verzameld door fetch_data.py), voor de grafiek van Mooie Nel
-  X.sch=lv.status==='fulfilled'?(lv.value.sch||[]):[];
+  // KNMI-stations van de laatste 24 uur (verzameld door fetch_data.py), voor de grafiek van de spots
+  X.hist=lv.status==='fulfilled'?(lv.value.hist||{}):{};
   // modellen per spot
   const t0=localHour(new Date());
   if(m1.status==='fulfilled'){const A=Array.isArray(m1.value)?m1.value:[m1.value],B=m2.status==='fulfilled'?(Array.isArray(m2.value)?m2.value:[m2.value]):[];
@@ -487,7 +425,7 @@ const SPOTS=[
  {id:'ijmuiden',name:'IJmuiden Havenhoofd Zuid',area:'Noordzee · IJmuiden en Wijk aan Zee',own:1,min:16,max:28,top:[[315,22.5],[180,247.5]],ok:[[247.5,315]],off:[[30,165]],side:1,live:'pier',
   launch:d=>inArc(d,315,22.5)?'Opstappen in IJmuiden':inArc(d,180,247.5)?'Opstappen bij de Noordpier Wijk aan Zee':inArc(d,247.5,315)?'Onshore: IJmuiden of Wijk aan Zee, allebei niet ideaal':'Geen goede opstapplek bij deze richting',
   info:[['Meetpunt','Rijkswaterstaat, IJmuiden havenhoofd zuid. Elke 10 minuten gemiddelde wind, stoten en richting.'],['Jouw alert','16 tot 28 kn. Boven 28 kn pro\'s only.'],['Opstappen','NW tot N/NO: IJmuiden. Z tot W/ZW: Noordpier Wijk aan Zee.'],['Onshore','W/ZW tot NW: oké, bij 16 tot 18 kn niet top.'],['Offshore','30° tot 165° (NO tot ZZO): no go. Side-off rond NNO en Z: blijf dicht bij de kust.'],['Golven','Golfboei IJmuiden Munitiestort 2.']]},
- {id:'mooienel',name:'Mooie Nel',area:'Haarlem · Spaarne',own:1,photo:'mooienel',min:17,max:30,top:[[0,225]],ok:[],off:[],live:'mn',
+ {id:'mooienel',name:'Mooie Nel',area:'Haarlem · Spaarne',own:1,min:17,max:30,top:[[0,225]],ok:[],off:[],live:'mn',
   launch:d=>inArc(d,0,180)?'Opstappen bij Dynamique of de jachthaven':inArc(d,180,225)?'Opstappen bij Dynamique':'Geen vaste opstapplek bij deze richting',
   info:[['Jouw alert','17 tot 30 kn gemiddeld. Boven 30 kn pro\'s only.'],['Opstappen','N tot ZW bij Dynamique, N tot Z bij de jachthaven.'],['Meting','KNMI Schiphol (wind, stoten en richting). Het Windguru-station van de Haarlemsche Jachtclub staat koppelen aan andere apps niet toe: <a href="https://www.windguru.cz/station/1264">bekijk het op Windguru</a>.']]},
  {id:'ijburg',name:'IJburg, Blijburg',area:'Amsterdam · IJmeer',min:16,max:28,top:[[270,90]],ok:[[200,270]],off:[],
@@ -523,6 +461,60 @@ function stext(sp,s,kn,d){
   if(sp.side&&s!=='low'&&(inArc(d,15,30)||inArc(d,165,195)))return LBL[s]+', side-off';
   return LBL[s];
 }
+
+// ---------- sjablonen ----------
+// q(root,k): het onderdeel k binnen een pagina; de spotpagina's hebben allemaal dezelfde onderdelen
+const q=(root,k)=>root.querySelector(`[data-k="${k}"]`);
+// vijf dagen, modellen, uurtabel en spotinfo: op elke spotpagina gelijk
+const detailHTML=withMap=>`    <div class="card sec" style="margin-top:6px">
+      <div class="between"><h3>Vijf dagen</h3><span class="mute tiny">overdag, midden van de modellen</span></div>
+      <div class="small" data-k="best" style="margin-top:6px"></div>
+      <div class="days5" data-k="days5"></div>
+      <div class="mute tiny" data-k="days5n" style="margin-top:10px"></div>
+    </div>
+    <div class="card sec">
+      <div class="between"><h3>Modellen vergelijken</h3><span class="mute tiny">wind in knopen, komende dagen</span></div>
+      <div class="legend" data-k="mleg"></div>
+      <svg class="chart" data-k="mchart" height="230"></svg>
+      <div class="agree small" data-k="agree"></div>
+    </div>
+    <div class="card sec">
+      <div class="between" data-k="uurkaart"><h3>Per uur, overdag</h3></div><div class="small" style="margin-top:8px"><span class="sample" style="background:#8fd0ff;color:#0b1d33">8<small>13</small></span>In elk vak: groot de gemiddelde wind, klein de stoten, allebei in knopen.</div>
+      <div class="mt"><table class="m" data-k="mtable"></table></div>
+    </div>
+    <div class="tiles sec">
+      ${withMap?`<div class="card"><h3 style="margin-bottom:10px">Spotkaart</h3><div data-k="smap"></div><div class="legend smleg"><span><i style="background:var(--top)"></i>top</span><span><i style="background:var(--ok)"></i>oké</span><span><i style="background:var(--no)"></i>offshore, no go</span><span><i style="background:var(--acc)"></i>opstapplek (groen: nu goed)</span><span>pijl: wind nu</span></div></div>`:''}
+      <div class="card"><h3 style="margin-bottom:10px">Spotinfo</h3><dl class="kv" data-k="sinfo"></dl></div>
+    </div>
+  `;
+const OWN=()=>SPOTS.filter(s=>s.own);
+const pageHTML=sp=>`<section class="page" data-id="${sp.id}" aria-label="${esc(sp.name)}"><div class="pbg ph-${sp.id}"></div><div class="pscroll">
+  <div class="hero"><div class="wrap">
+    <div class="top${sp.live==='pier'?'':' lt'}"><div><div class="brand">Wing<span>foil</span> Alert</div><div class="dots">${OWN().map((o,i)=>`<button type="button" data-go="${i}" aria-label="${esc(o.name)}"${o===sp?' aria-current="true"':''}><i></i></button>`).join('')}</div></div><div class="upd" data-k="upd">Laden…</div></div>
+    <div class="hdata">
+      <div class="place">${esc(sp.name)}</div>
+      <div class="bigrow"><div class="big" data-k="kn">–<small>kn</small></div><div class="pchips" data-k="chips"></div></div>
+      <div class="facts">
+        <div class="fact"><span>Stoten</span><b data-k="gu">–</b></div>
+        <div class="fact"><span>Richting</span><b data-k="dr">–</b></div>
+        <div class="fact"><span>Temperatuur</span><b data-k="air">–</b></div>
+      </div>
+      <div class="fact buoy"><span data-k="btit"></span><div class="wbox" data-k="box"></div></div>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <div class="card" style="margin-top:4px">
+      <div class="between"><h3>${sp.live==='pier'?'Pier':esc(sp.name)} vandaag</h3><span class="mute tiny" data-k="note"></span></div>
+      <div class="pgrid" style="margin-top:8px">
+        <div><div data-k="map"></div><div class="legend smleg"><span><i style="background:var(--top)"></i>top</span><span><i style="background:var(--ok)"></i>oké</span><span><i style="background:var(--no)"></i>offshore, no go</span><span><i style="background:var(--acc)"></i>opstapplek (groen: nu goed)</span><span>pijl: wind nu</span></div></div>
+        <div><div class="pread" data-k="read" aria-live="polite"></div><svg class="chart pchart" data-k="chart" height="230" role="img" aria-label="Wind: links gemeten, rechts de verwachting voor de rest van vandaag"></svg>
+          <div class="legend smleg"><span><svg width="22" height="8" aria-hidden="true"><path d="M1 4H21" stroke="#f3f7fc" stroke-width="3"/></svg>wind</span><span><svg width="22" height="8" aria-hidden="true"><path d="M1 4H21" stroke="#6cc5ff" stroke-width="2"/></svg>stoten</span><span>pijltjes: richting</span><span>gestippeld: verwacht, midden van de modellen</span></div></div>
+      </div>
+    </div>
+    <div class="tiles"><div class="card"><div class="mute small">${sp.live==='pier'?'Weer aan de kust':'Weer en water'}</div><div data-k="wx" style="margin-top:8px"></div></div></div>
+    ${detailHTML(false)}
+    <p class="note" data-k="src"></p>
+  </div></div></section>`;
 
 // ---- live ----
 let P,PL,W,ST,schiphol;
@@ -593,12 +585,12 @@ function days5(sp,hrs,inCard){
     return`<${tag}${inCard?'':' type="button"'} class="d5${nm<=3?' unc':''}" data-day="${d.k}" aria-label="${dn}: tot ${kn} knopen, ${LBL[best]}${hi==null?'':`, ${lo===hi?'':lo+' tot '}${hi} graden`}. Toon de uren."><span class="dn">${dn}</span>${wxIcon(wxKind(mid.wx[2]),24)}<span class="tp">${hi==null?'–':hi+'°'}${hi==null||lo===hi?'':`<small>${lo}°</small>`}</span><span class="kn" style="${wcs(kn)}">${kn}</span><span class="gu">stoten ${gu??'–'}</span><span class="dir">${arrowSvg(hm.d,16,'#f3f7fc')}${dname(hm.d)}</span><span class="chip c-${best}">${SHORT[best]}</span><span class="hr">${run?runTxt(run)+' uur':'&nbsp;'}</span></${tag}>`}).join('');
   return{html,note:(days.length?'Gekleurd vak: de hardste wind van de dag in knopen, kleur en label volgens jouw alert. Temperatuur: de hoogste overdag, met klein erachter de laagste. Tik op een dag voor de uren.':'Verwachting niet beschikbaar.')+(few?' Na twee dagen rekenen alleen ECMWF, GFS en UKMO nog mee (omrande dagen): de fijnmazige modellen kijken niet zo ver vooruit, dus minder zeker.':'')};
 }
-function jumpDay(k){const th=document.querySelector(`#mtable th.day[data-day="${k}"]`),mt=document.querySelector('#v-spot .mt');
+function jumpDay(k,root){const mt=root?.querySelector('.mt'),th=mt?.querySelector(`th.day[data-day="${k}"]`);
   if(th&&mt){const rn=mt.querySelector('th.rn');mt.scrollTo({left:th.offsetLeft-(rn?rn.offsetWidth:0),behavior:'smooth'})}
-  document.getElementById('uurkaart')?.scrollIntoView({behavior:'smooth',block:'start'})}
+  q(root,'uurkaart')?.scrollIntoView({behavior:'smooth',block:'start'})}
 addEventListener('click',e=>{const b=e.target.closest('.d5');if(!b)return;const card=b.closest('a.spot');
-  if(card){e.preventDefault();location.hash=card.getAttribute('href');setTimeout(()=>jumpDay(b.dataset.day),120);return}
-  jumpDay(b.dataset.day)});
+  if(card){e.preventDefault();location.hash=card.getAttribute('href');setTimeout(()=>jumpDay(b.dataset.day,pageRoot(card.getAttribute('href').slice(6))),250);return}
+  jumpDay(b.dataset.day,b.closest('.page')||$('sdetail'))});
 // ---- spotkaart: luchtfoto (PDOK, Beeldmateriaal Nederland) met windrichting, goede richtingen en opstapplekken ----
 const SMAP={"ijmuiden":{"c":[52.4641,4.5493],"z":14.36,"w":720,"h":540,"pins":[[52.463693,4.532283,"meet"],[52.4599,4.5527,"ijm"],[52.4698,4.566,"waz"]],"n":3},"mooienel":{"c":[52.403,4.675],"z":14.11,"w":720,"h":540,"pins":[[52.40394,4.67992,"dyn"],[52.40611,4.66861,"hjc"]],"n":3},"uitgeestermeer":{"c":[52.5338,4.736],"z":14.68,"w":720,"h":540,"pins":[[52.52983,4.73216,"zwaan"]],"n":3},"amstelmeer":{"c":[52.8819,4.9133],"z":14.0,"w":720,"h":540,"pins":[[52.8847,4.9163,"lutje"]],"n":3},"ijburg":{"c":[52.3655,5.0],"z":14.0,"w":720,"h":540,"pins":[],"n":3},"muiderzand":{"c":[52.344,5.125],"z":14.0,"w":720,"h":540,"pins":[],"n":3},"lelystad":{"c":[52.503,5.417],"z":14.0,"w":720,"h":540,"pins":[],"n":3}};
 const PINS={meet:['Meetpunt pier',null],ijm:['IJmuiden',[[315,22.5]],'r'],waz:['Wijk aan Zee',[[180,247.5]],'l'],dyn:['Dynamique',[[0,225]],'r'],hjc:['Jachthaven',[[0,180]],'l'],zwaan:['Zwaansmeer',null,'l'],lutje:['Lutjestrand',null,'r']};
@@ -662,9 +654,9 @@ const arrowSvg=(d,sz,col)=>`<svg width="${sz}" height="${sz}" viewBox="-10 -10 2
 // ---- grafiek gemeten en verwacht (pier en spots met eigen foto) ----
 // "Nu" staat precies in het midden: links de metingen, rechts de verwachting (midden van de modellen) tot
 // middernacht. Links en rechts dezelfde tijdschaal, minstens 6 en hooguit 18 uur per kant.
-// o: id van de spot, svg en read (ids), M: metingen [tijd, wind, stoten, richting], dot: losse meting, dotName: station daarvan
+// o: id van de spot, root: de pagina, M: metingen [tijd, wind, stoten, richting], dot: losse meting, dotName: station daarvan
 function pierChart(o){
-  const svg=$(o.svg),read=$(o.read),sp=SP[o.id],H=3600e3,HINT='Tik op de grafiek voor de wind op dat moment';
+  const svg=q(o.root,'chart'),read=q(o.root,'read'),sp=SP[o.id],H=3600e3,HINT='Tik op de grafiek voor de wind op dat moment';
   const now=Date.now(),mid=new Date(now);mid.setHours(24,0,0,0);
   const N=Math.min(18,Math.max(6,(mid-now)/H))*H,a=now-N,b=now+N;
   // [tijd, wind, stoten, richting]
@@ -708,31 +700,65 @@ function pierChart(o){
   svg._ro?.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);
 }
 
-// ---- NU ----
-function renderNu(){
-  const ptm=D.pierTime?new Date(D.pierTime):null,age=ptm?Math.round((Date.now()-ptm)/60000):null;
-  $('upd').innerHTML=`${D.pierFallback&&D.pierTime?'KNMI IJmuiden, gemeten':'Gemeten'} ${esc(PL[0])}${age!=null&&age>40?` <span style="color:var(--ok)">(${age>=120?Math.round(age/60)+' uur':age+' min'} oud)</span>`:''}<br>${ptm?ptm.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'}):''}`;
-  $('kn').innerHTML=Math.round(PL[1])+'<small>kn</small>';
-  $('gu').textContent=PL[2]==null?'–':Math.round(PL[2])+' kn';
-  $('dr').innerHTML=PL[3]==null?'–':dname(PL[3])+'<small>'+PL[3]+'°</small>';
-  {const sp=SP.ijmuiden,s=status(sp,PL[1],PL[3]);$('pchips').innerHTML=`<span class="chip c-${s}">${stext(sp,s,PL[1],PL[3])}</span>`+(PL[3]!=null&&s!=='no'&&s!=='low'?`<span class="small" style="color:#e2ecf8">${sp.launch(PL[3])}</span>`:'')}
-  const air=airTemp();
-  $('air').textContent=air?air.v.toFixed(1)+'°':'–';
-  $('pnote').textContent=D.pierLast?`pier tot ${D.pierLast}, daarna nog geen meting binnen`:'links gemeten, rechts verwacht';
-  // spotkaart pier
-  $('pmap').innerHTML=spotMap(SP.ijmuiden,{kn:PL[1],d:PL[3]});
-  // loopt de pier achter, dan de meting van KNMI IJmuiden als losse stip
-  pierChart({id:'ijmuiden',svg:'pchart',read:'pread',M:P.map(p=>[p[4],p[1],p[2],p[3]]),dot:D.now&&[D.now[4],D.now[1],D.now[2],D.now[3]],dotName:'KNMI IJmuiden'});
-  // golfboei en zeewater, in het openingsscherm
-  {const w=wtemp('ijmuiden'),c=(v,u,l)=>`<div><b>${v}<small>${u}</small></b><span>${l}</span></div>`;
-   $('wtit').textContent='Golfboei IJmuiden'+(W?' '+W[0]:'')+(w&&w.v!=null?' en zeewater':'');
-   $('wbox').innerHTML=(W?c((W[1]/100).toFixed(1),'m','golfhoogte')+(D.tm==null?'':c(D.tm,'s','periode'))+(D.wdir==null?'':c(dname(D.wdir),'',`uit ${Math.round(D.wdir)}°`)):'<span>Geen golfmeting beschikbaar</span>')+(w&&w.v!=null?c(w.v.toFixed(1)+'°','','zeewater'):'')}
-  const ij=D.st.find(s=>s[0]==='IJmuiden')||[],sch=schiphol||[],wz=D.st.find(s=>s[0]==='Wijk aan Zee')||[];
-  const rain=wz[8]??sch[8];
-  $('wxbox').innerHTML=`<div class="row" style="gap:14px">${wxIcon(esc(wz[6]||ij[6]||''),44)}<div class="num">${air?air.v.toFixed(1):'–'}<small>°C</small></div></div><div style="margin-top:8px">${esc(wz[6]||ij[6]||'')}${rain?`, ${esc(rain)} mm/u`:''}</div>${air?`<div class="mute tiny" style="margin-top:4px">Temperatuur gemeten door KNMI ${esc(air.name)}${air.at?' · '+air.at:''}</div>`:''}<div class="mute tiny" style="margin-top:4px">${esc(D.report)}</div>`;
-  $('myspots').innerHTML=SPOTS.filter(s=>s.own).map(spotCard).join('');
-  $('srcnote').innerHTML=(D.err.length?`<span style="color:var(--ok)">Niet bereikbaar: ${D.err.join(', ')}. </span>`:'')+'Bronnen: Rijkswaterstaat (pier, golfboei en watertemperatuur), <a href="https://www.buienradar.nl">Buienradar</a> (KNMI-stations), <a href="https://open-meteo.com/">Open-Meteo</a> (modellen). Ververst bij openen en elke 10 minuten.';
+// ---- SPOTPAGINA'S (Mijn spots) ----
+const pageRoot=id=>document.querySelector(`.page[data-id="${id}"]`)||$('sdetail');
+function renderPages(){
+  OWN().forEach(sp=>renderPage(sp,pageRoot(sp.id)));
 }
+function renderPage(sp,root){
+  const $q=k=>q(root,k),pier=sp.live==='pier',L=live(sp),s=status(sp,L.kn,L.d),hrs=fc(sp.id),S=L.st||[],w=wtemp(sp.id);
+  const stn=pier?(D.pierFallback?'KNMI IJmuiden':''):'KNMI '+S[0],ts=pier?D.pierTime:S[9],at=ts?new Date(ts):null,age=at?Math.round((Date.now()-at)/60000):null;
+  $q('upd').innerHTML=`${stn?esc(stn)+', gemeten':'Gemeten'} ${at?hm(at):'–'}${age!=null&&age>40?` <span style="color:var(--ok)">(${age>=120?Math.round(age/60)+' uur':age+' min'} oud)</span>`:''}<br>${at?at.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'}):''}`;
+  $q('kn').innerHTML=(L.kn==null?'–':Math.round(L.kn))+'<small>kn</small>';
+  $q('gu').textContent=L.gu==null?'–':Math.round(L.gu)+' kn';
+  $q('dr').innerHTML=L.d==null?'–':dname(L.d)+'<small>'+L.d+'°</small>';
+  $q('chips').innerHTML=`<span class="chip c-${s}">${stext(sp,s,L.kn,L.d)}</span>`+(sp.launch&&L.d!=null&&s!=='no'&&s!=='low'?`<span class="small" style="color:#e2ecf8">${sp.launch(L.d)}</span>`:'');
+  // temperatuur van hetzelfde station als de wind; meet dat geen temperatuur, dan het dichtstbijzijnde
+  const air=!pier&&S[7]!=null?{v:S[7],name:S[0],at:at?hm(at):''}:airTemp(sp.id);
+  $q('air').textContent=air?air.v.toFixed(1)+'°':'–';
+  const c=(v,u,l)=>`<div><b>${v}<small>${u}</small></b><span>${l}</span></div>`,wat=w&&w.v!=null;
+  if(pier){  // golfboei en zeewater
+    $q('btit').textContent='Golfboei IJmuiden'+(W?' '+W[0]:'')+(wat?' en zeewater':'');
+    $q('box').innerHTML=(W?c((W[1]/100).toFixed(1),'m','golfhoogte')+(D.tm==null?'':c(D.tm,'s','periode'))+(D.wdir==null?'':c(dname(D.wdir),'',`uit ${Math.round(D.wdir)}°`)):'<span>Geen golfmeting beschikbaar</span>')+(wat?c(w.v.toFixed(1)+'°','','zeewater'):'');
+  }else{  // verwachting voor de rest van vandaag (na zonsondergang: de eerstvolgende dag) en het water
+    const f=hrs.find(h=>h.light&&h.k!=null),H=f?hrs.filter(h=>h.light&&h.k!=null&&h.t.toDateString()===f.t.toDateString()):[];
+    $q('btit').textContent=(!f?'Verwachting niet beschikbaar':(f.t.toDateString()===new Date().toDateString()?'Vandaag':'Morgen')+' overdag verwacht')+(wat?', en watertemperatuur':'');
+    const top=f&&H.reduce((a,b)=>b.k>a.k?b:a),run=goodRun(sp,H),gs=H.map(h=>h.g).filter(v=>v!=null);
+    $q('box').innerHTML=(f?c(Math.round(top.k),'kn','hardste wind')+(!wat&&gs.length?c(Math.round(Math.max(...gs)),'kn','hardste stoten'):'')+c(run?runTxt(run):'geen',run?'uur':'','goede uren'):'')+(wat?c(w.v.toFixed(1)+'°','','water'):'');
+  }
+  // kaart en grafiek
+  $q('note').textContent=pier&&D.pierLast?`pier tot ${D.pierLast}, daarna nog geen meting binnen`:`links gemeten${stn?` (${stn})`:''}, rechts verwacht`;
+  $q('map').innerHTML=spotMap(sp,L);
+  if(pier)pierChart({id:sp.id,root,M:P.map(p=>[p[4],p[1],p[2],p[3]]),dot:D.now&&[D.now[4],D.now[1],D.now[2],D.now[3]],dotName:'KNMI IJmuiden'});  // loopt de pier achter: KNMI IJmuiden als losse stip
+  else{
+    const M=(D.hist[S[0]]||[]).filter(p=>p[1]!=null).map(p=>[new Date(p[0]).getTime(),p[1]*KN,p[2]==null?null:p[2]*KN,p[3]]);
+    const cur=at&&[at.getTime(),L.kn,L.gu,L.d],last=M.length?M[M.length-1][0]:0;
+    // de laatste meting komt rechtstreeks van Buienradar en sluit aan op de reeks; zonder reeks is het een losse stip
+    if(cur&&last&&cur[0]>last&&cur[0]-last<=40*6e4)M.push(cur);
+    pierChart({id:sp.id,root,M,dot:cur&&!M.includes(cur)&&cur[0]>last?cur:null,dotName:stn});
+  }
+  // weer: bij de pier van Wijk aan Zee of IJmuiden, anders van het station dat de temperatuur meet
+  const wz=D.st.find(x=>x[0]==='Wijk aan Zee')||[],ij=D.st.find(x=>x[0]==='IJmuiden')||[],as=air&&D.st.find(x=>x[0]===air.name)||[];
+  const desc=pier?wz[6]||ij[6]||'':as[6]||S[6]||'',rain=pier?wz[8]??schiphol?.[8]:as[8]??S[8];
+  $q('wx').innerHTML=`<div class="row" style="gap:14px">${wxIcon(esc(desc),44)}<div class="num">${air?air.v.toFixed(1):'–'}<small>°C</small></div></div><div style="margin-top:8px">${esc(desc)}${rain?`, ${esc(rain)} mm/u`:''}</div>${air?`<div class="mute tiny" style="margin-top:4px">Temperatuur gemeten door KNMI ${esc(air.name)}${air.at?' · '+air.at:''}</div>`:''}<div class="small" style="margin-top:6px">${waterHTML(w)}</div><div class="mute tiny" style="margin-top:4px">${esc(D.report)}</div>`;
+  renderDetail(sp,root,hrs);
+  $q('src').innerHTML=(D.err.length?`<span style="color:var(--ok)">Niet bereikbaar: ${D.err.join(', ')}. </span>`:'')+'Bronnen: Rijkswaterstaat (pier, golfboei en watertemperatuur), <a href="https://www.buienradar.nl">Buienradar</a> (KNMI-stations), <a href="https://open-meteo.com/">Open-Meteo</a> (modellen). Ververst bij openen en elke 10 minuten.';
+}
+const waterHTML=w=>`<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M10 4a2 2 0 0 1 4 0v9.5a4.5 4.5 0 1 1-4 0z" fill="none" stroke="#6cc5ff" stroke-width="2"/><circle cx="12" cy="17" r="2.2" fill="#6cc5ff"/></svg>`+(!w?'<span class="mute">Watertemperatuur: geen meetpunt van Rijkswaterstaat in de buurt.</span>'
+  :w.v==null?`<span class="mute">Watertemperatuur: nu geen meting van ${esc(w.name)}.</span>`
+  :`Water <b>${w.v.toFixed(1)} °C</b> <span class="mute">· gemeten bij ${esc(w.name)} (${w.km} km) · ${w.t.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}</span>`);
+
+// ---- vegen tussen de spots ----
+let pi=0;
+const pgo=(i,smooth)=>{const p=$('pager');i=Math.max(0,Math.min(p.children.length-1,i));p.scrollTo({left:i*p.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});if(!smooth)pset(i)};
+const pset=i=>{pi=i;$('pprev').disabled=!i;$('pnext').disabled=i>=$('pager').children.length-1};
+// het adres volgt de spot, zonder de geschiedenis vol te zetten
+$('pager').addEventListener('scroll',()=>{const p=$('pager');if(!p.clientWidth||!p.children.length)return;const x=p.scrollLeft/p.clientWidth,i=Math.round(x);
+  if(i===pi||Math.abs(x-i)>.1)return;pset(i);history.replaceState(null,'',i?'#spot-'+p.children[i].dataset.id:'#nu')},{passive:true});
+$('pager').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)pgo(+b.dataset.go,true)});
+$('pprev').addEventListener('click',()=>pgo(pi-1,true));$('pnext').addEventListener('click',()=>pgo(pi+1,true));
+addEventListener('keydown',e=>{if($('v-nu').classList.contains('on')&&!e.target.closest('input,.mt')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();pgo(pi+(e.key==='ArrowLeft'?-1:1),true)}});
+new ResizeObserver(()=>{if($('pager').clientWidth)pgo(pi)}).observe($('pager'));
 function wxIcon(desc,sz){
   const d=desc.toLowerCase(),cloud=`<path d="M14 34h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2A9 9 0 0 0 14 34z" fill="#d9e4f1"/>`;
   let g;
@@ -757,56 +783,26 @@ function renderSpots(){
     return`<a class="mini" href="#spot-${sp.id}"><div class="knb" style="${wcs(L.kn)}">${Math.round(L.kn)}<small>kn</small></div><div><div style="font-weight:600">${sp.name}</div><div class="mute tiny">${dname(L.d)} · ${esc(L.src)}</div></div><span class="chip c-${s}">${s==='ok'?'Oké':LBL[s]}</span></a>`}).join('');
 }
 
-// ---- SPOT MET EIGEN FOTO ----
-// Zelfde opbouw als het openingsscherm, met de wind van het KNMI-station van de spot (Mooie Nel: Schiphol).
-function renderHero(sp,L,s,hrs){
-  const S=L.st,at=S[9]?new Date(S[9]):null,age=at?Math.round((Date.now()-at)/60000):null,stn='KNMI '+S[0];
-  $('hupd').innerHTML=`${esc(stn)}, gemeten ${at?hm(at):'–'}${age!=null&&age>40?` <span style="color:var(--ok)">(${age>=120?Math.round(age/60)+' uur':age+' min'} oud)</span>`:''}<br>${at?at.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'}):''}`;
-  $('hname').textContent=sp.name+' · '+sp.area.split(' · ')[0];
-  $('hkn').innerHTML=(L.kn==null?'–':Math.round(L.kn))+'<small>kn</small>';
-  $('hgu').textContent=L.gu==null?'–':Math.round(L.gu)+' kn';
-  $('hdr').innerHTML=L.d==null?'–':dname(L.d)+'<small>'+L.d+'°</small>';
-  $('hchips').innerHTML=`<span class="chip c-${s}">${stext(sp,s,L.kn,L.d)}</span>`+(sp.launch&&L.d!=null&&s!=='no'&&s!=='low'?`<span class="small" style="color:#e2ecf8">${sp.launch(L.d)}</span>`:'');
-  // temperatuur en weer van hetzelfde station als de wind; meet dat geen temperatuur, dan het dichtstbijzijnde
-  const air=S[7]!=null?{v:S[7],name:S[0],at:at?hm(at):''}:airTemp(sp.id);
-  $('hair').textContent=air?air.v.toFixed(1)+'°':'–';
-  // balk: verwachting voor de rest van vandaag (na zonsondergang: de eerstvolgende dag) en het water
-  {const c=(v,u,l)=>`<div><b>${v}<small>${u}</small></b><span>${l}</span></div>`,w=wtemp(sp.id),f=hrs.find(h=>h.light&&h.k!=null);
-   const H=f?hrs.filter(h=>h.light&&h.k!=null&&h.t.toDateString()===f.t.toDateString()):[],wat=w&&w.v!=null;
-   const day=!f?'':f.t.toDateString()===new Date().toDateString()?'Vandaag':'Morgen';
-   $('htit').textContent=(f?day+' overdag verwacht':'Verwachting niet beschikbaar')+(wat?', en watertemperatuur':'');
-   const top=f&&H.reduce((a,b)=>b.k>a.k?b:a),run=goodRun(sp,H);
-   $('hbox').innerHTML=(f?c(Math.round(top.k),'kn','hardste wind')+c(run?runTxt(run):'geen',run?'uur':'','goede uren'):'')+(wat?c(w.v.toFixed(1)+'°','','water'):'')}
-  // kaart en grafiek
-  $('hdayt').textContent=sp.name+' vandaag';
-  $('hnote').textContent=`links gemeten (${stn}), rechts verwacht`;
-  $('hmap').innerHTML=spotMap(sp,L);
-  const M=S[0]==='Schiphol'?D.sch.filter(p=>p[1]!=null).map(p=>[new Date(p[0]).getTime(),p[1]*KN,p[2]==null?null:p[2]*KN,p[3]]):[];
-  const cur=at&&[at.getTime(),L.kn,L.gu,L.d],last=M.length?M[M.length-1][0]:0;
-  // de laatste meting komt rechtstreeks van Buienradar en sluit aan op de reeks; zonder reeks is het een losse stip
-  if(cur&&last&&cur[0]>last&&cur[0]-last<=40*6e4)M.push(cur);
-  pierChart({id:sp.id,svg:'hchart',read:'hread',M,dot:cur&&!M.includes(cur)&&cur[0]>last?cur:null,dotName:stn});
-  $('hwx').innerHTML=`<div class="row" style="gap:14px">${wxIcon(esc(S[6]||''),44)}<div class="num">${air?air.v.toFixed(1):'–'}<small>°C</small></div></div><div style="margin-top:8px">${esc(S[6]||'')}${S[8]?`, ${esc(S[8])} mm/u`:''}</div>${air?`<div class="mute tiny" style="margin-top:4px">Gemeten door KNMI ${esc(air.name)}${air.at?' · '+air.at:''}</div>`:''}<div class="mute tiny" style="margin-top:4px">${esc(D.report)}</div>`;
-}
-
 // ---- SPOT DETAIL ----
 function renderSpot(id){
   const sp=SP[id];if(!sp)return;
   const L=live(sp),s=status(sp,L.kn,L.d),hrs=fc(id);
-  {const ph=!!sp.photo;$('hhero').hidden=$('hday').hidden=!ph;$('sdhead').hidden=$('smapcard').hidden=ph;if(ph)renderHero(sp,L,s,hrs)}
-  $('backlink').href=sp.own?'#nu':'#spots';
   $('sname').textContent=sp.name;$('sarea').textContent=sp.area;
   $('schip').innerHTML=`<span class="chip c-${s}">${stext(sp,s,L.kn,L.d)}</span>`;
   $('slive').innerHTML=`<div class="num" style="font-size:52px">${Math.round(L.kn)}<small>kn</small></div><div>stoten ${L.gu==null?'–':Math.round(L.gu)} kn · ${dname(L.d)} ${L.d??''}°<div class="mute tiny">${esc(L.src)}</div></div>`;
-  $('slaunch').innerHTML=(sp.launch&&L.d!=null?sp.launch(L.d)+'. ':'')+bestWindow(sp,hrs);
-  {const w=wtemp(id),th=`<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M10 4a2 2 0 0 1 4 0v9.5a4.5 4.5 0 1 1-4 0z" fill="none" stroke="#6cc5ff" stroke-width="2"/><circle cx="12" cy="17" r="2.2" fill="#6cc5ff"/></svg>`;
-   $('swater').innerHTML=th+(!w?'<span class="mute">Watertemperatuur: geen meetpunt van Rijkswaterstaat in de buurt.</span>'
-     :w.v==null?`<span class="mute">Watertemperatuur: nu geen meting van ${esc(w.name)}.</span>`
-     :`Water <b>${w.v.toFixed(1)} °C</b> <span class="mute">· gemeten bij ${esc(w.name)} (${w.km} km) · ${w.t.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}</span>`)}
-  {const D5=days5(sp,hrs);$('days5').innerHTML=D5.html;$('days5n').textContent=D5.note}
-  $('mleg').innerHTML=MK.map(m=>`<span><i style="background:${MODELS[m][2]}"></i>${MODELS[m][0]} <span style="color:var(--dim)">${MODELS[m][1]}</span></span>`).join('');
+  $('slaunch').innerHTML=(sp.launch&&L.d!=null?sp.launch(L.d)+'. ':'');
+  $('swater').innerHTML=waterHTML(wtemp(id));
+  if(!$('sdetail').children.length)$('sdetail').innerHTML=detailHTML(true);
+  renderDetail(sp,$('sdetail'),hrs);
+  q($('sdetail'),'smap').innerHTML=spotMap(sp,L);
+}
+function renderDetail(sp,root,hrs){
+  const $q=k=>q(root,k);
+  $q('best').textContent=bestWindow(sp,hrs);
+  {const D5=days5(sp,hrs);$q('days5').innerHTML=D5.html;$q('days5n').textContent=D5.note}
+  $q('mleg').innerHTML=MK.map(m=>`<span><i style="background:${MODELS[m][2]}"></i>${MODELS[m][0]} <span style="color:var(--dim)">${MODELS[m][1]}</span></span>`).join('');
   // grafiek met alle modellen
-  const svg=$('mchart');
+  const svg=$q('mchart');
   const draw=()=>{const w=svg.clientWidth||600,h=230,pl=28,pr=12,pt=12,pb=28,n=hrs.length;if(n<2){svg.innerHTML='';return}
     const mx=Math.max(30,...hrs.flatMap(x=>x.ks.filter(v=>v!=null)))+2;
     const x=i=>pl+i*(w-pl-pr)/(n-1),y=v=>pt+(h-pt-pb)*(1-v/mx);
@@ -817,12 +813,12 @@ function renderSpot(id){
     MK.forEach((m,j)=>{let d='',pen=0;hrs.forEach((hr,i)=>{const v=hr.ks[j];if(v==null){pen=0;return}d+=(pen?'L':'M')+x(i)+' '+y(v);pen=1});g+=`<path d="${d}" fill="none" stroke="${MODELS[m][2]}" stroke-width="${j===0?3:1.8}" stroke-linejoin="round" opacity="${j===0?1:.85}"/>`});
     const stp=(w-pl-pr)/(n-1)*6>=30?6:(w-pl-pr)/(n-1)*12>=30?12:24;hrs.forEach((hr,i)=>{if(hr.t.getHours()===0)g+=`<text x="${x(i)+4}" y="${h-8}" style="fill:#f3f7fc">${hr.t.toLocaleDateString('nl-NL',{weekday:'short'})}</text>`;else if(hr.t.getHours()%stp===0)g+=`<text x="${x(i)}" y="${h-8}" text-anchor="middle">${hh(hr.t)}</text>`});
     g+=`<text x="${pl+4}" y="${pt+12}" style="fill:#f3f7fc">kn</text>`;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g};
-  if(window.roM)roM.disconnect();window.roM=new ResizeObserver(draw);roM.observe(svg);
+  svg._ro?.disconnect();svg._ro=new ResizeObserver(draw);svg._ro.observe(svg);
   // eensgezindheid overdag
   const day=hrs.filter(h=>h.light&&h.ks.filter(v=>v!=null).length>=3);
   const spread=day.length?median(day.map(h=>{const a=h.ks.filter(v=>v!=null);return Math.max(...a)-Math.min(...a)})):null;
   const hi=day.length?day.reduce((a,b)=>Math.max(...b.ks.filter(v=>v!=null))-Math.min(...b.ks.filter(v=>v!=null))>Math.max(...a.ks.filter(v=>v!=null))-Math.min(...a.ks.filter(v=>v!=null))?b:a):null;
-  $('agree').innerHTML=spread==null?'':`<span class="chip ${spread<=4?'c-top':spread<=8?'c-ok':'c-pro'}">${spread<=4?'Modellen zijn het eens':spread<=8?'Modellen verschillen wat':'Modellen verschillen veel'}</span><span class="mute">overdag gemiddeld ${Math.round(spread)} kn verschil tussen hoogste en laagste model${hi?`, het meest op ${dayLbl(hi.t)} ${hh(hi.t)}:00`:''}</span>`;
+  $q('agree').innerHTML=spread==null?'':`<span class="chip ${spread<=4?'c-top':spread<=8?'c-ok':'c-pro'}">${spread<=4?'Modellen zijn het eens':spread<=8?'Modellen verschillen wat':'Modellen verschillen veel'}</span><span class="mute">overdag gemiddeld ${Math.round(spread)} kn verschil tussen hoogste en laagste model${hi?`, het meest op ${dayLbl(hi.t)} ${hh(hi.t)}:00`:''}</span>`;
   // tabel
   const cols=hrs.filter(h=>h.light);const days=[];cols.forEach(h=>{const k=h.t.toDateString();if(!days.length||days[days.length-1][0]!==k)days.push([k,h.t,0]);days[days.length-1][2]++});
   let t='<thead><tr><th class="rn"></th>'+days.map(([k,d,n])=>`<th class="day" colspan="${n}" data-day="${k}">${d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'short'})}</th>`).join('')+'</tr><tr><th class="rn" style="font-weight:500;color:var(--mute)">uur</th>'+cols.map(h=>`<th>${hh(h.t)}</th>`).join('')+'</tr></thead><tbody>';
@@ -834,10 +830,8 @@ function renderSpot(id){
   t+='<tr class="sep"><th class="rn"></th><td colspan="'+cols.length+'"></td></tr>';
   t+='<tr><th class="rn">Weer</th>'+cols.map(h=>{const[tp,pr,code]=h.wx;const ic=code>=95?'onweer':(code>=51&&code<=67)||(code>=80&&code<=82)?'regen':code<=1?'zon':code===2?'opklaring':'bewolkt';return`<td class="wx">${wxIcon(ic,24)}${tp==null?'':Math.round(tp)+'°'}</td>`}).join('')+'</tr>';
   t+='<tr><th class="rn">Regen<small>mm</small></th>'+cols.map(h=>`<td class="wx" style="height:24px">${h.wx[1]?h.wx[1]:''}</td>`).join('')+'</tr></tbody>';
-  $('mtable').innerHTML=t;
-  // spotkaart
-  $('smap').innerHTML=sp.photo?'':spotMap(sp,L);
-  $('sinfo').innerHTML=sp.info.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+(sp.src?`<dt>Bron</dt><dd><a href="${sp.src[1]}">${sp.src[0]}</a></dd>`:'')+(sp.own?'':`<dt>Alert</dt><dd>Standaard 16 tot 28 kn bij een goede richting. Pas je dit aan, dan krijgt de spot ook alerts.</dd>`);
+  $q('mtable').innerHTML=t;
+  $q('sinfo').innerHTML=sp.info.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+(sp.src?`<dt>Bron</dt><dd><a href="${sp.src[1]}">${sp.src[0]}</a></dd>`:'')+(sp.own?'':`<dt>Alert</dt><dd>Standaard 16 tot 28 kn bij een goede richting. Pas je dit aan, dan krijgt de spot ook alerts.</dd>`);
 }
 
 // ---- KAART ----
@@ -1090,23 +1084,27 @@ addEventListener('resize',()=>{if(kShown)kTimeline()});
 
 // ---- router en verversen ----
 function route(keep){
-  const h=location.hash.slice(1)||'nu';let v=h;
-  if(h.startsWith('spot-')){v=SP[h.slice(5)]?'spot':'nu';if(v==='spot')renderSpot(h.slice(5))}  // onbekende (weggehaalde) spot: naar Nu
+  const h=location.hash.slice(1)||'nu',id=h.startsWith('spot-')?h.slice(5):'';let v=h,p=0;
+  if(id){p=OWN().findIndex(s=>s.id===id);v=p>=0||!SP[id]?'nu':'spot';p=Math.max(0,p);if(v==='spot')renderSpot(id)}  // Mijn spots: de veegpagina's; onbekende (weggehaalde) spot: naar Nu
   if(!['nu','spots','spot','kaart'].includes(v))v='nu';
-  document.body.dataset.photo=v==='spot'&&SP[h.slice(5)].photo||'';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   ['nu','spots','kaart'].forEach(t=>{const a=$('t-'+t);if((v===t)||(v==='spot'&&t==='spots'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(v==='kaart')kShow();else kHide();
-  if(!keep)scrollTo(0,0);
+  if(keep)return;
+  scrollTo(0,0);if(v==='nu'){pgo(p);const sc=$('pager').children[p]?.querySelector('.pscroll');if(sc)sc.scrollTop=0}
 }
+// tik op Nu terwijl je al bij de spots bent: terug naar de eerste spot (het adres kan al #nu zijn)
+$('t-nu').addEventListener('click',e=>{if($('v-nu').classList.contains('on')){e.preventDefault();history.replaceState(null,'','#nu');$('pager').children[0]?.querySelector('.pscroll').scrollTo({top:0});pgo(0,true)}});
 let lastLoad=0,busy=false;
 async function refresh(first){
   if(busy)return;busy=true;
-  try{D=await loadAll();derive();renderNu();renderSpots();route(!first);lastLoad=Date.now()}
-  catch(e){console.error(e);$('srcnote').textContent='Laden mislukt. Controleer je internetverbinding.'}
+  try{D=await loadAll();derive();renderPages();renderSpots();route(true);lastLoad=Date.now()}
+  catch(e){console.error(e);document.querySelectorAll('[data-k=upd]').forEach(u=>u.textContent='Laden mislukt. Controleer je internetverbinding.')}
   busy=false;
 }
 addEventListener('hashchange',()=>route());
+$('pager').innerHTML=OWN().map(pageHTML).join('');
+route();
 refresh(true);
 setInterval(()=>{if(document.visibilityState==='visible')refresh()},10*60e3);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastLoad>5*60e3)refresh()});

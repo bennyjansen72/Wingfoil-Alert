@@ -50,11 +50,14 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - Per spot het dichtstbijzijnde meetpunt (`WT` in index.html, codes ook in `WATER` in fetch_data.py): pier en IJmuiden `ijmuiden.buitenhaven` (1 km), Mooie Nel `spaarndam.zijkanaalc` (2 km), IJburg `amsterdam.schellingwouderbrug` (3 km), Muiderzand `diemen.muidenbrug` (8 km, Amsterdam-Rijnkanaal), Lelystad `markermeer.midden` (13 km). Uitgeestermeer en Amstelmeer: geen meetpunt in de buurt, dat staat er ook.
 - Nu-pagina: "zeewater" in de golfboeibalk op het openingsscherm. Spotpagina: regel onder het opstapadvies met meetpunt, afstand en tijd. Metingen ouder dan 48 uur worden niet getoond.
 
-## Spotpagina met eigen foto (sinds 26 dec, wens gebruiker: Mooie Nel "zoals het openingsscherm maar dan met deze foto")
+## Spotpagina's: vegen van spot naar spot (sinds 26 dec, wens gebruiker)
 
-- `photo:'mooienel'` in `SPOTS` geeft een spot een openingsscherm zoals Nu (`renderHero()`, `#hhero` en `#hday` in `v-spot`), met daaronder de gewone spotonderdelen. `body[data-photo]` kiest de foto: `bg-mooienel.jpg` (staand, donker water onderaan doorgetrokken) en `bg-mooienel-wide.jpg` (origineel). Nieuwe spot met foto: `photo` zetten, CSS-regels en `sw.js` aanvullen.
-- Alles komt van KNMI Schiphol, dat staat rechtsboven. De balk toont de verwachting van vandaag (na zonsondergang: morgen) en het water, want er is geen golfboei.
-- Grafiek: `pierChart(o)` werkt nu voor elke spot. De metingen van Schiphol verzamelt `fetch_data.py` elke ronde in `live.json` als `sch` (24 uur, Buienradar geeft alleen de laatste meting).
+- Wens: "zo'n pagina" (openingsscherm met eigen foto) voor elke spot, alle informatie van een spot op één pagina, "niet meer alles op het begin", en "swipe-able". Daarom heeft Nu geen kaarten van andere spots meer.
+- `#pager` in `v-nu` heeft een `.page` per spot met `own:1`, in de volgorde van `SPOTS` (pier, Mooie Nel, Uitgeestermeer, Amstelmeer/Lutjestrand). Vegen = CSS scroll-snap; elke pagina scrolt zelf (`.pscroll`). Op de computer pijlen en pijltjestoetsen. Adres: `#nu` (pier) en `#spot-<id>`.
+- `pageHTML()` is het sjabloon, `renderPage()` vult het, `q(root,'naam')` zoekt een onderdeel (`data-k`). `detailHTML()`/`renderDetail()` (vijf dagen, modellen, uurtabel, spotinfo) delen de veegpagina's met de lagere spots (`v-spot`). Tabblad Spots is het overzicht met de vijf dagen van alle spots.
+- Foto's: `.ph-<id>` in de CSS, `bg-<id>.jpg` (staand) en `bg-<id>-wide.jpg`. Allemaal foto's van de gebruiker; lucht en water zijn waar nodig doorgetrokken. Nieuwe foto ook in `sw.js`. Script: project-files `wingfoil-app/spotpaginas/`.
+- Wind: Mooie Nel van KNMI Schiphol, de andere van het dichtstbijzijnde station (Uitgeestermeer: IJmuiden, Amstelmeer: Den Helder); de naam staat rechtsboven. De balk toont bij de pier de golfboei, anders de verwachting van vandaag (na zonsondergang: morgen).
+- Grafiek: `pierChart(o)` werkt voor elke spot. `fetch_data.py` verzamelt de metingen van de stations (`STATIONS`) in `live.json` als `hist` (24 uur; Buienradar geeft alleen de laatste meting).
 
 ## Uurtabel
 

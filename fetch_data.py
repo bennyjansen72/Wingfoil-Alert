@@ -97,21 +97,27 @@ def water():
     return res
 
 
-def schiphol(prev):
-    """Wind van KNMI Schiphol (Buienradar) van de laatste 24 uur, voor de grafiek van Mooie Nel.
+# KNMI-stations die de app bij Mijn spots toont (dichtstbijzijnde met wind): Mooie Nel, Uitgeestermeer, Amstelmeer.
+# De twee laatste zijn reserve als het vaste station even geen wind meet.
+STATIONS = ["Schiphol", "IJmuiden", "Den Helder", "Berkhout", "Texelhors"]
+
+
+def stations(prev):
+    """Wind van de KNMI-stations (Buienradar) van de laatste 24 uur, voor de grafiek van de spots.
     Buienradar geeft alleen de laatste meting, dus die komt elke ronde achter de vorige reeks.
-    Rijen: [tijdstip, wind m/s, stoten m/s, richting], net als de pier."""
+    Per station rijen [tijdstip, wind m/s, stoten m/s, richting], net als de pier."""
     now = dt.datetime.now(dt.timezone.utc)
-    rows = {r[0]: r for r in prev}
     # Buienradar weigert een User-Agent zonder versienummer
     r = urllib.request.Request("https://data.buienradar.nl/2.0/feed/json", headers={"User-Agent": "wingfoil-alert/1.0"})
     d = json.load(urllib.request.urlopen(r, timeout=30))
+    res = {n: {x[0]: x for x in prev.get(n, [])} for n in STATIONS}
     for s in d["actual"]["stationmeasurements"]:
-        if s["stationname"] == "Meetstation Schiphol" and s.get("windspeed") is not None:
+        n = s["stationname"].replace("Meetstation ", "")
+        if n in res and s.get("windspeed") is not None:
             t = dt.datetime.fromisoformat(s["timestamp"]).replace(tzinfo=ZoneInfo("Europe/Amsterdam")).isoformat()
-            rows[t] = [t, s["windspeed"], s.get("windgusts"), s.get("winddirectiondegrees")]
-    return sorted((r for r in rows.values() if now - dt.datetime.fromisoformat(r[0]) < dt.timedelta(hours=24)),
-                  key=lambda r: dt.datetime.fromisoformat(r[0]))
+            res[n][t] = [t, s["windspeed"], s.get("windgusts"), s.get("winddirectiondegrees")]
+    return {n: sorted((x for x in rows.values() if now - dt.datetime.fromisoformat(x[0]) < dt.timedelta(hours=24)),
+                      key=lambda x: dt.datetime.fromisoformat(x[0])) for n, rows in res.items()}
 
 
 # Windkaart: een grof raster over heel Nederland en een fijn raster rond de spots in Noord-Holland,
@@ -194,15 +200,16 @@ if __name__ == "__main__":
     except Exception as e:  # watertemperatuur mag live.json nooit tegenhouden
         print("water fout", e)
     try:
-        prev = json.load(open(os.path.join(OUT, "live.json"))).get("sch") or []
+        old = json.load(open(os.path.join(OUT, "live.json")))
+        prev = old.get("hist") or {"Schiphol": old.get("sch") or []}  # "sch": naam tot 26 dec
     except Exception:
-        prev = []
+        prev = {}
     try:
-        L["sch"] = schiphol(prev)
-        print("Schiphol", len(L["sch"]), L["sch"][-1:])
-    except Exception as e:  # Schiphol mag live.json nooit tegenhouden; de reeks blijft bewaard
-        L["sch"] = prev
-        print("Schiphol fout", e)
+        L["hist"] = stations(prev)
+        print("stations", {n: len(x) for n, x in L["hist"].items()})
+    except Exception as e:  # de stations mogen live.json nooit tegenhouden; de reeksen blijven bewaard
+        L["hist"] = prev
+        print("stations fout", e)
     mp = os.path.join(OUT, "map.json")
     try:
         old = json.load(open(mp))
