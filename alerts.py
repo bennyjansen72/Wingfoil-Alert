@@ -11,8 +11,8 @@ Twee soorten meldingen, alleen voor "Mijn spots":
 Gebruik: python3 alerts.py <map met live.json en alerts.json> [--test] [--dry]
   --test  stuurt alleen een testmelding
   --dry   verstuurt niets en bewaart niets, laat alleen zien wat er verstuurd zou worden
-alerts.json onthoudt wat al verstuurd is. Het ntfy-onderwerp staat in melding.json; een
-GitHub-secret NTFY_TOPIC gaat daarvoor.
+alerts.json onthoudt wat al verstuurd is. Het ntfy-onderwerp staat alleen in het
+GitHub-secret NTFY_TOPIC, want de repo is openbaar.
 """
 import json, math, os, sys, time, urllib.request, datetime as dt
 from zoneinfo import ZoneInfo
@@ -331,11 +331,10 @@ def send(topic, m, dry):
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "."
     test, dry = "--test" in sys.argv, "--dry" in sys.argv
-    cfg = read(os.path.join(os.path.dirname(os.path.abspath(__file__)), "melding.json"), {})
-    topic = os.environ.get("NTFY_TOPIC") or cfg.get("topic")
-    if not topic:
-        print("Geen ntfy-onderwerp, geen meldingen.")
-        return
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    if not topic and not dry:
+        print("::error::Het GitHub-secret NTFY_TOPIC ontbreekt, er worden geen meldingen verstuurd.")
+        sys.exit(1)
     now = dt.datetime.now(UTC)
     if test:
         send(topic, dict(title="Test: Wingfoil Alert", message="De meldingen werken. Je krijgt om 18:00 de verwachting voor morgen als het goed wordt, en een melding als het nu waait bij jouw spots.", tags=["dash", "white_check_mark"]), dry)
