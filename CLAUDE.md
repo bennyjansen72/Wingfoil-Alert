@@ -19,7 +19,7 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 
 ## Meldingen (`alerts.py`)
 
-- Draait elke ronde (ongeveer elke 10 minuten, zie "Verse metingen") in `.github/workflows/data.yml`, na `fetch_data.py`. Onderwerp in `melding.json` (een GitHub-secret `NTFY_TOPIC` gaat voor). `alerts.json` op de branch `data` onthoudt wat verstuurd is.
+- Draait elke ronde (ongeveer elke 10 minuten, zie "Verse metingen") in `.github/workflows/data.yml`, na `fetch_data.py`. Het onderwerp staat sinds 26 dec alleen in het GitHub-secret `NTFY_TOPIC` (wens gebruiker: de app is openbaar en wordt met vrienden gedeeld). Zet het nooit in de repo, de app, een PR of een log: wie het kent, kan meelezen en berichten sturen. `alerts.json` op de branch `data` onthoudt wat verstuurd is.
 - Alleen "Mijn spots". De alertregels staan als kopie in `SPOTS` in `alerts.py`: pas ze altijd samen met `SPOTS` in index.html aan.
 - Melding waard: top, of onshore oké (pier, boven 18 kn). Niet bij onshore 16–18 kn, richting niet ideaal, offshore of pro's only.
 - Avond: om 18:00 (ntfy `delay`, tot 1,5 uur vooraf ingepland, tot 21:00 alsnog) de verwachting voor morgen: mediaan van de zes modellen, langste blok van minstens 2 goede uren bij daglicht, met "x van 6 modellen eens".

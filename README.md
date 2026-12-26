@@ -16,7 +16,7 @@ Web-app voor wingfoilen in Noord-Holland en rond het IJmeer: https://bennyjansen
 - `spots/`: luchtfoto's voor de spotkaartjes (PDOK, Beeldmateriaal Nederland, CC BY 4.0)
 - `geo.json`: kustlijn en IJsselmeer voor de kaart (Natural Earth, publiek domein)
 - `fetch_data.py` + `.github/workflows/data.yml`: haalt elk kwartier de metingen van Rijkswaterstaat op en elke 3 uur het windraster, en zet `live.json` en `map.json` op de branch `data`
-- `alerts.py` + `melding.json`: pushmeldingen via ntfy.sh (draait in dezelfde taak), `alerts.json` op de branch `data` onthoudt wat verstuurd is
+- `alerts.py`: pushmeldingen via ntfy.sh (draait in dezelfde taak; de naam van het kanaal staat alleen in het GitHub-secret `NTFY_TOPIC`), `alerts.json` op de branch `data` onthoudt wat verstuurd is
 - `CLAUDE.md`: alle keuzes op een rij, zodat een nieuw gesprek met Claude meteen verder kan
 
 ## Waarom een automatische taak?
