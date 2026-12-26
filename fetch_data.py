@@ -122,13 +122,16 @@ def metar_rows(reports):
 
 
 def fill(hist):
-    """Vult de gaten in de reeksen: een melding telt alleen als er binnen 10 minuten geen meting van het KNMI is."""
+    """Vult de gaten in de reeksen: een melding telt alleen in een gat van meer dan 40 minuten (dan
+    breekt de lijn in de app) en niet binnen 10 minuten van een meting. Zo blijft de stotenlijn van het KNMI heel."""
     r = urllib.request.Request("https://aviationweather.gov/api/data/metar?ids=%s&format=json&hours=24" % ",".join(METAR),
                                headers={"User-Agent": "wingfoil-alert/1.0"})
     secs = lambda row: dt.datetime.fromisoformat(row[0]).timestamp()
     for n, rows in metar_rows(json.load(urllib.request.urlopen(r, timeout=20))).items():
         have = [secs(x) for x in hist.get(n, [])]
-        new = [x for x in rows if time.time() - secs(x) < 24 * 3600 and all(abs(secs(x) - h) > 600 for h in have)]
+        now = time.time()
+        gap = lambda t: min([h for h in have if h > t], default=now) - max([h for h in have if h <= t], default=0)
+        new = [x for x in rows if now - secs(x) < 24 * 3600 and gap(secs(x)) > 2400 and all(abs(secs(x) - h) > 600 for h in have)]
         hist[n] = sorted(hist.get(n, []) + new, key=secs)
         print("METAR", n, "aangevuld met", len(new))
 
