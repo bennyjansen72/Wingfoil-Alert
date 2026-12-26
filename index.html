@@ -995,11 +995,13 @@ function kInit(){
   kMarks=L.layerGroup().addTo(kmap);
   kmap.on('click',e=>kPickAt(e.latlng.lat,e.latlng.lng));
   kmap.on('zoomend',kMarkers);
-  kFit('me',false);
+  kFit('top',false);
 }
 const kIcon=(html)=>L.divIcon({className:'kicon',html,iconSize:[0,0]});
 function kFit(w,anim){if(!kmap)return;
   if(w==='nl')kmap.fitBounds([[50.75,3.35],[53.55,7.2]],{animate:anim});
+  // opening: ingezoomd op de belangrijkste spots, IJmuiden en Mooie Nel (wens gebruiker 26 dec)
+  else if(w==='top')kmap.fitBounds([LL.ijmuiden,LL.mooienel],{padding:[50,50],maxZoom:12,animate:anim});
   else{const own=SPOTS.filter(s=>s.own).map(s=>LL[s.id]);kmap.fitBounds(own,{padding:[60,60],maxZoom:11,animate:anim})}}
 function kHourIdx(id,i=mt){const t=G.T[i];return(FC[id]||[]).find(h=>Math.abs(h.t.getTime()-t)<1800e3)||null}
 let FC={};
