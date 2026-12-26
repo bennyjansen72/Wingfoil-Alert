@@ -34,7 +34,7 @@ body::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;pointer-
 .page{position:relative;flex:0 0 100%;height:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always}
 .pscroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
 .pbg{position:absolute;inset:0;background-image:linear-gradient(180deg,rgba(7,20,37,var(--t,.3)) 0%,rgba(7,20,37,0) 16%,rgba(7,20,37,0) 50%,rgba(7,20,37,var(--m,.5)) 68%,rgba(7,20,37,.82) 100%),var(--ph);background-size:100% 100%,cover;background-position:0 0,50% 0;background-repeat:no-repeat}
-.ph-ijmuiden{--t:0;--ph:url("bg.jpg")}.ph-mooienel{--ph:url("bg-mooienel.jpg")}.ph-uitgeestermeer{--ph:url("bg-uitgeestermeer.jpg")}.ph-amstelmeer{--m:.68;--ph:url("bg-amstelmeer.jpg")}
+.ph-ijmuiden{--t:0;--ph:url("bg.jpg")}.ph-mooienel{--m:.65;--ph:url("bg-mooienel.jpg")}.ph-uitgeestermeer{--ph:url("bg-uitgeestermeer.jpg")}.ph-amstelmeer{--m:.68;--ph:url("bg-amstelmeer.jpg")}
 @media(max-width:759px) and (max-height:740px){.ph-mooienel{background-position:0 0,50% 75%}.ph-uitgeestermeer{background-position:0 0,50% 35%}.ph-amstelmeer{background-position:0 0,50% 60%}}
 @media(min-width:760px){.ph-ijmuiden{--ph:url("bg-wide.jpg");background-position:0 0,50% 40%}.ph-mooienel{--ph:url("bg-mooienel-wide.jpg");background-position:0 0,64% 50%}.ph-uitgeestermeer{--ph:url("bg-uitgeestermeer-wide.jpg");background-position:0 0,64% 50%}.ph-amstelmeer{--ph:url("bg-amstelmeer-wide.jpg");background-position:0 0,72% 50%}}
 @media(min-width:760px) and (min-aspect-ratio:5/4){.ph-mooienel{background-size:100% 100%,max(115vw,172vh) auto;background-position:0 0,0 30%}.ph-uitgeestermeer{background-position:0 0,0 30%}.ph-amstelmeer{background-position:0 0,40% 50%}}
@@ -94,6 +94,7 @@ button{font:inherit;color:inherit}
 .buoy b{font-size:21px}
 .buoy b small{margin-left:3px}
 .buoy .wbox span{font-size:12px}
+.xlink{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;margin-bottom:8px;padding:8px 12px;text-decoration:none;color:var(--ink)}.xlink span{font-size:14px;color:var(--ink)}.xlink b{display:inline;font-size:15px;color:var(--acc)}
 .pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
 .smap{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#0b2036;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .smap img,.smap svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -425,7 +426,7 @@ const SPOTS=[
  {id:'ijmuiden',name:'IJmuiden Havenhoofd Zuid',area:'Noordzee · IJmuiden en Wijk aan Zee',own:1,min:16,max:28,top:[[315,22.5],[180,247.5]],ok:[[247.5,315]],off:[[30,165]],side:1,live:'pier',
   launch:d=>inArc(d,315,22.5)?'Opstappen in IJmuiden':inArc(d,180,247.5)?'Opstappen bij de Noordpier Wijk aan Zee':inArc(d,247.5,315)?'Onshore: IJmuiden of Wijk aan Zee, allebei niet ideaal':'Geen goede opstapplek bij deze richting',
   info:[['Meetpunt','Rijkswaterstaat, IJmuiden havenhoofd zuid. Elke 10 minuten gemiddelde wind, stoten en richting.'],['Jouw alert','16 tot 28 kn. Boven 28 kn pro\'s only.'],['Opstappen','NW tot N/NO: IJmuiden. Z tot W/ZW: Noordpier Wijk aan Zee.'],['Onshore','W/ZW tot NW: oké, bij 16 tot 18 kn niet top.'],['Offshore','30° tot 165° (NO tot ZZO): no go. Side-off rond NNO en Z: blijf dicht bij de kust.'],['Golven','Golfboei IJmuiden Munitiestort 2.']]},
- {id:'mooienel',name:'Mooie Nel',area:'Haarlem · Spaarne',own:1,min:17,max:30,top:[[0,225]],ok:[],off:[],live:'mn',
+ {id:'mooienel',name:'Mooie Nel',area:'Haarlem · Spaarne',own:1,link:['https://www.windguru.cz/station/1264','Gemeten wind bij de jachthaven','Windguru'],min:17,max:30,top:[[0,225]],ok:[],off:[],live:'mn',
   launch:d=>inArc(d,0,180)?'Opstappen bij Dynamique of de jachthaven':inArc(d,180,225)?'Opstappen bij Dynamique':'Geen vaste opstapplek bij deze richting',
   info:[['Jouw alert','17 tot 30 kn gemiddeld. Boven 30 kn pro\'s only.'],['Opstappen','N tot ZW bij Dynamique, N tot Z bij de jachthaven.'],['Meting','KNMI Schiphol (wind, stoten en richting). Het Windguru-station van de Haarlemsche Jachtclub staat koppelen aan andere apps niet toe: <a href="https://www.windguru.cz/station/1264">bekijk het op Windguru</a>.']]},
  {id:'ijburg',name:'IJburg, Blijburg',area:'Amsterdam · IJmeer',min:16,max:28,top:[[270,90]],ok:[[200,270]],off:[],
@@ -499,6 +500,7 @@ const pageHTML=sp=>`<section class="page" data-id="${sp.id}" aria-label="${esc(s
         <div class="fact"><span>Richting</span><b data-k="dr">–</b></div>
         <div class="fact"><span>Temperatuur</span><b data-k="air">–</b></div>
       </div>
+      ${sp.link?`<a class="fact xlink" href="${sp.link[0]}" target="_blank" rel="noopener"><span>${sp.link[1]}</span><b>${sp.link[2]} ›</b></a>`:''}
       <div class="fact buoy"><span data-k="btit"></span><div class="wbox" data-k="box"></div></div>
     </div>
   </div></div>

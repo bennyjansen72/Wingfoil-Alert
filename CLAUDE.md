@@ -57,6 +57,7 @@ Lees dit eerst. Antwoord in het Nederlands. De gebruiker programmeert niet zelf:
 - `pageHTML()` is het sjabloon, `renderPage()` vult het, `q(root,'naam')` zoekt een onderdeel (`data-k`). `detailHTML()`/`renderDetail()` (vijf dagen, modellen, uurtabel, spotinfo) delen de veegpagina's met de lagere spots (`v-spot`). Tabblad Spots is het overzicht met de vijf dagen van alle spots.
 - Foto's: `.ph-<id>` in de CSS, `bg-<id>.jpg` (staand) en `bg-<id>-wide.jpg`. Allemaal foto's van de gebruiker; lucht en water zijn waar nodig doorgetrokken. Nieuwe foto ook in `sw.js`. Script: project-files `wingfoil-app/spotpaginas/`.
 - Wind: Mooie Nel van KNMI Schiphol, de andere van het dichtstbijzijnde station (Uitgeestermeer: IJmuiden, Amstelmeer: Den Helder); de naam staat rechtsboven. De balk toont bij de pier de golfboei, anders de verwachting van vandaag (na zonsondergang: morgen).
+- Mooie Nel heeft onder stoten, richting en temperatuur een link naar Windguru-station 1264, de metingen bij de jachthaven (wens gebruiker 26 dec; `link` in `SPOTS`).
 - Grafiek: `pierChart(o)` werkt voor elke spot. `fetch_data.py` verzamelt de metingen van de stations (`STATIONS`) in `live.json` als `hist` (24 uur; Buienradar geeft alleen de laatste meting).
 
 ## Uurtabel
