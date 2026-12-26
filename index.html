@@ -292,7 +292,7 @@ nav.tabs svg{width:24px;height:24px}
       <div class="ptopic"><code>wingfoil-alert-5f08dbd95e</code><a href="https://ntfy.sh/wingfoil-alert-5f08dbd95e" target="_blank" rel="noopener">Open in ntfy ›</a></div>
     </div>
     <h3 class="sec">Meer spots</h3>
-    <p class="mute small" style="margin:4px 0 10px">Gemeten wind van het dichtstbijzijnde KNMI-station. Tik voor spotinfo en modellen.</p>
+    <p class="mute small" style="margin:4px 0 10px">Gemeten wind van een KNMI-station in de buurt. Tik voor spotinfo en modellen.</p>
     <div class="more" id="more"></div>
   </div>
 </section>
@@ -435,8 +435,8 @@ const SPOTS=[
   info:[['Beste wind','N, NW, W, ZW en ZZW. Oost en zuidoost zijn offshore.'],['Instap','Zand en stenen, foilschoenen aanraden. Ondiep: loop eerst naar diep genoeg water.'],['Let op','Veel waterplanten van juni tot eind september (no go). Stenen aan de kant.'],['Parkeren','Gratis, dicht bij het water. Bar, toiletten en grasveld.'],['Seizoen','Herfst, winter en vroeg voorjaar.']],src:['wake-style.com','https://www.wake-style.com/pages/marina-muiderzand-wingfoil-spot-guide']},
  {id:'lelystad',name:'Lelystad, Rotonde-spot',area:'Lelystad · Markermeer',min:16,max:28,top:[[202.5,22.5]],ok:[],off:[[45,180]],
   info:[['Locatie','Bij de eerste rotonde van Lelystad als je vanaf de zuidelijke dijk komt.'],['Beste wind','ZW, W, NW en N. NO tot Z is offshore.'],['Instap','Over betonblokken: glad en scherp, waterschoenen aanraden.'],['Water','Vlak in het havenbekken, golven bij de havenmond. Blijf uit de vaargeul.'],['Parkeren','Gratis, op het gras achter de dijk.']],src:['wake-style.com','https://www.wake-style.com/pages/rotonde-spot-wingfoil-parawing-and-downwind-foiling-in-lelystad']},
- {id:'uitgeestermeer',name:'Uitgeestermeer',area:'Uitgeest · Noord-Holland',own:1,min:16,max:28,top:[[247.5,112.5]],ok:[],off:[],
-  info:[['Jouw alert','16 tot 28 kn (standaard, kan je laten aanpassen).'],['Beste wind','W, NW, N, NO en O.'],['Let op','Bij zuidenwind onrustig en vlagerig.'],['Faciliteiten','Parkeren, toilet, horeca, wingfoilschool en grasveld.']],src:['wingfoiltips.com','https://wingfoiltips.com/nl/spots/netherlands/north-holland/uitgeesteermeer/']},
+ {id:'uitgeestermeer',name:'Uitgeestermeer',area:'Uitgeest · Noord-Holland',own:1,knmi:'Berkhout',min:16,max:28,top:[[247.5,112.5]],ok:[],off:[],
+  info:[['Jouw alert','16 tot 28 kn (standaard, kan je laten aanpassen).'],['Beste wind','W, NW, N, NO en O.'],['Let op','Bij zuidenwind onrustig en vlagerig.'],['Meting','KNMI Berkhout, ongeveer 20 km naar het noordoosten (wind, stoten en richting). Op het meer zelf staat geen windmeter.'],['Faciliteiten','Parkeren, toilet, horeca, wingfoilschool en grasveld.']],src:['wingfoiltips.com','https://wingfoiltips.com/nl/spots/netherlands/north-holland/uitgeesteermeer/']},
  {id:'amstelmeer',name:'Amstelmeer, Lutjestrand',area:'Kop van Noord-Holland',own:1,min:16,max:28,top:[[236,326]],ok:[],off:[],
   info:[['Jouw alert','16 tot 28 kn (standaard, kan je laten aanpassen).'],['Beste wind','WZW en NW. Zuid tot zuidoost is geen goede spot. Bij oostenwind start aan de Lotweg (westkant).'],['Water','Zoet meer van ongeveer 2 bij 4 km. Beginners en gevorderden.'],['Regels','Blijf buiten de rode boeien. Veel windsurfers.'],['Faciliteiten','Parkeren naast het water met laadpaal, douche, horeca, verhuur, zandstrand.']],src:['wingfoiltips.com','https://wingfoiltips.com/nl/spots/netherlands/north-holland/amstelmeer-lutjestrand/']}
 ];
@@ -527,7 +527,7 @@ function airTemp(id='ijmuiden'){const[la,lo]=LL[id],q=s=>(s[1]-la)**2+((s[2]-lo)
 function live(sp){
   if(sp.live==='pier')return{kn:PL[1],gu:PL[2],d:PL[3],src:(D.pierFallback?'KNMI IJmuiden · ':'IJmuiden Havenhoofd Zuid · ')+PL[0]};
   if(sp.live==='mn'){const s=schiphol||near(...LL.mooienel);return{kn:s[3],gu:s[4],d:s[5],src:'KNMI '+s[0]+(s[9]?' · '+hm(s[9]):''),st:s}}
-  const s=near(...LL[sp.id]);return{kn:s[3],gu:s[4],d:s[5],src:'KNMI '+s[0]+(s[9]?' · '+hm(s[9]):''),st:s};
+  const s=sp.knmi&&ST.find(s=>s[0]===sp.knmi)||near(...LL[sp.id]);return{kn:s[3],gu:s[4],d:s[5],src:'KNMI '+s[0]+(s[9]?' · '+hm(s[9]):''),st:s};
 }
 
 // ---- verwachting ----
